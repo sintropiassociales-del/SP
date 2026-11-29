@@ -56,6 +56,10 @@ mark{background:rgba(255,107,26,.18);color:var(--orange-dark);border-radius:3px;
 .res{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px;display:flex;gap:10px;align-items:flex-start}
 .res input[type=checkbox]{margin-top:4px}
 .catrow{display:flex;gap:8px;align-items:center;margin-top:6px}
+.cat-ed{border-style:dashed;color:var(--purple)}
+.msg.aviso{background:var(--orange-light);color:var(--ink);border:1px solid #FFD3B8}
+.sugbox{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px;background:#FAF8FF}
+.sugit{display:flex;gap:8px;align-items:flex-start;padding:5px 0;font-weight:400;margin:0}.sugit input{width:auto;margin-top:3px}
 .catrow input{flex:1}
 </style>
 </head>
@@ -94,10 +98,11 @@ mark{background:rgba(255,107,26,.18);color:var(--orange-dark);border-radius:3px;
 </div></div>
 
 <div class="modal hidden" id="mCats"><div class="box">
-  <h3>Categorías del repositorio</h3>
-  <p class="note">Solo las categorías que definas aparecen en el repositorio de este proyecto. Si quitas una, sus citas pasan a "Sin categoría"; si cambias su nombre, sus citas se renombran.</p>
+  <h3>Categorías del repositorio de este proyecto</h3>
+  <p class="note">Cada proyecto tiene sus propias categorías: cambia el nombre de cualquiera, quita las que no sirvan o agrega nuevas. Si quitas una, sus citas pasan a "Sin categoría"; si cambias su nombre, sus citas se renombran.</p>
   <div id="catList"></div>
-  <div class="row" style="margin-top:8px"><button class="btn sm" onclick="catAdd()">Agregar categoría</button></div>
+  <div class="row" style="margin-top:8px"><button class="btn sm" onclick="catAdd()">Agregar categoría</button><button class="btn sm primary" id="catSug" onclick="catSugerir()">Sugerir categorías de este proyecto</button></div>
+  <div id="catSugBox"></div>
   <div id="catMsg"></div>
   <div class="row" style="margin-top:14px"><button class="btn primary" id="catGo" onclick="catSave()">Guardar categorías</button><button class="btn" onclick="cerrar('mCats')">Cancelar</button></div>
 </div></div>
@@ -130,7 +135,7 @@ const escRx=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 const safe=u=>/^https:\/\//i.test(String(u||''))?u:'';
 const SIN='Sin categoría';
 const B=(()=>{ try{ return window.parent!==window&&window.parent.TrackBridge&&window.parent.TrackBridge.info()?window.parent.TrackBridge:null; }catch(e){ return null; } })();
-let INFO=null, CATS=[], CITAS=[], IND=[], PROY='', F={cat:'',ind:'',aut:'',anio:'',ent:'',lug:'',q:''}, editId='', PUEDE=false;
+let GENERALES=false, SUG=[], INFO=null, CATS=[], CITAS=[], IND=[], PROY='', F={cat:'',ind:'',aut:'',anio:'',ent:'',lug:'',q:''}, editId='', PUEDE=false;
 
 function fuera(){ $('app').innerHTML='<h2>Repositorio bibliográfico</h2><p class="msg err">Esta herramienta se abre desde la Caja de herramientas de Sintropía Track, dentro de un proyecto.</p>'; }
 async function cargar(){
@@ -139,7 +144,7 @@ async function cargar(){
   try{ const r=await B.api('repoList'); aplicar(r); PUEDE=!!r.puede; pintar(); }
   catch(e){ $('app').innerHTML='<p class="msg err">'+esc(e.message||'No se pudo abrir el repositorio.')+'</p>'; }
 }
-function aplicar(r){ if(r.cats) CATS=r.cats; if(r.citas) CITAS=r.citas; if(r.indicadores) IND=r.indicadores; if(r.proyecto) PROY=r.proyecto; $('indList').innerHTML=IND.map(n=>`<option value="${esc(n)}">`).join(''); }
+function aplicar(r){ if(r.generales!==undefined) GENERALES=!!r.generales; if(r.cats) CATS=r.cats; if(r.citas) CITAS=r.citas; if(r.indicadores) IND=r.indicadores; if(r.proyecto) PROY=r.proyecto; $('indList').innerHTML=IND.map(n=>`<option value="${esc(n)}">`).join(''); }
 function catsVisibles(){ const n=CATS.map(c=>c.nombre); if(CITAS.some(c=>c.categoria===SIN)) n.push(SIN); return n; }
 function pasa(c,omit){
   if(omit!=='cat'&&F.cat&&c.categoria!==F.cat) return false;
@@ -166,9 +171,10 @@ function pintar(){
   const hl=t=>{ let h=esc(t); if(F.q) F.q.split(/\s+/).filter(w=>w.length>2).forEach(w=>{ h=h.replace(new RegExp('('+escRx(esc(w))+')','gi'),'<mark>$1</mark>'); }); return h; };
   $('app').innerHTML=`
   <div class="row"><div><h2 style="margin:0">Repositorio bibliográfico</h2><div class="note">${esc(INFO.name)} · ${CITAS.length} ${CITAS.length===1?'cita':'citas'} en ${CATS.length} ${CATS.length===1?'categoría':'categorías'}</div></div><span class="sp"></span>
-    ${PUEDE?`<button class="btn primary" onclick="abrirCita()">Agregar cita</button><button class="btn" onclick="abrirPdf()">Buscar citas en un PDF</button><button class="btn" onclick="abrirCats()">Categorías</button>`:''}
+    ${PUEDE?`<button class="btn primary" onclick="abrirCita()">Agregar cita</button><button class="btn" onclick="abrirPdf()">Buscar citas en un PDF</button><button class="btn" onclick="abrirCats()">Editar categorías</button>`:''}
     <button class="btn" onclick="descargar()" ${lista.length?'':'disabled'}>Descargar PDF</button>${PUEDE?`<button class="btn orange" onclick="aReporte()">${B.inReport('repo','repo')?'Actualizar en el reporte':'Agregar al reporte final'}</button>`:''}</div>
-  <div class="cats"><button class="cat ${F.cat?'':'on'}" onclick="F.cat='';pintar()">Todas<span class="n">${CITAS.filter(c=>pasa(c,'cat')).length}</span></button>${vis.map(n=>`<button class="cat ${F.cat===n?'on':''}" onclick="F.cat=${esc(JSON.stringify(n))};pintar()">${esc(n)}<span class="n">${cuenta(n)}</span></button>`).join('')}</div>
+  ${PUEDE&&GENERALES?`<div class="msg aviso"><b>Estas categorías son generales.</b> Ajústalas a este proyecto: cámbiales el nombre, quita las que no sirvan o pide que se sugieran con base en los ejes, la planeación y los indicadores del proyecto. <span class="row" style="margin-top:8px;display:flex"><button class="btn sm primary" onclick="abrirCats(true)">Sugerir categorías de este proyecto</button><button class="btn sm" onclick="abrirCats()">Editar categorías</button></span></div>`:''}
+  <div class="cats"><button class="cat ${F.cat?'':'on'}" onclick="F.cat='';pintar()">Todas<span class="n">${CITAS.filter(c=>pasa(c,'cat')).length}</span></button>${vis.map(n=>`<button class="cat ${F.cat===n?'on':''}" onclick="F.cat=${esc(JSON.stringify(n))};pintar()">${esc(n)}<span class="n">${cuenta(n)}</span></button>`).join('')}${PUEDE?'<button class="cat cat-ed" onclick="abrirCats()" title="Cambiar, quitar o agregar categorías">✎ Editar</button>':''}</div>
   <div class="grid4" style="margin-top:4px">
     <div><label>Buscar</label><input type="search" id="q" value="${esc(F.q)}" placeholder="Palabras de la cita, autoría…"></div>
     ${sel('fI','indicador','ind','Indicador')}${sel('fE','entrevista','ent','Entrevista')}${sel('fL','lugar','lug','Lugar')}
@@ -210,7 +216,21 @@ async function quitar(id){ if(!(await B.confirm('Quitar cita','La cita se quitar
 
 /* ---- categorías ---- */
 let catDraft=[];
-function abrirCats(){ catDraft=CATS.map(c=>({id:c.id,nombre:c.nombre})); pintaCats(); $('catMsg').innerHTML=''; $('mCats').classList.remove('hidden'); verFrame(); }
+function abrirCats(sug){ catDraft=CATS.map(c=>({id:c.id,nombre:c.nombre})); SUG=[]; $('catSugBox').innerHTML=''; pintaCats(); $('catMsg').innerHTML=''; $('mCats').classList.remove('hidden'); verFrame(); if(sug) catSugerir(); }
+async function catSugerir(){
+  const b=$('catSug'); b.disabled=true; $('catSugBox').innerHTML='<p class="note"><span class="spin"></span> Leyendo los ejes, la planeación, los entregables y los indicadores del proyecto…</p>';
+  try{ const r=await B.api('repoSugerir',{},120000); SUG=r.sugeridas.map(x=>Object.assign(x,{sel:!catDraft.some(c=>c.nombre.toLowerCase()===x.nombre.toLowerCase())}));
+    $('catSugBox').innerHTML=`<div class="sugbox"><div class="note" style="margin-bottom:6px"><b>${r.viaIA?'Categorías sugeridas para este proyecto':'Ejes del proyecto (la IA no respondió; puedes intentar de nuevo)'}</b>. Marca las que quieras usar.</div>
+      ${SUG.map((x,i)=>`<label class="sugit"><input type="checkbox" ${x.sel?'checked':''} onchange="SUG[${i}].sel=this.checked"><span><b>${esc(x.nombre)}</b>${x.descripcion?`<span class="note" style="display:block">${esc(x.descripcion)}</span>`:''}</span></label>`).join('')}
+      <div class="row" style="margin-top:8px"><button class="btn sm primary" onclick="catUsarSug(false)">Agregar las marcadas</button><button class="btn sm" onclick="catUsarSug(true)">Reemplazar las actuales por las marcadas</button></div></div>`; }
+  catch(e){ $('catSugBox').innerHTML='<div class="msg err">'+esc(e.message||'No se pudieron sugerir categorías.')+'</div>'; }
+  b.disabled=false; verFrame();
+}
+function catUsarSug(reemplazar){ const nuevas=SUG.filter(x=>x.sel); if(!nuevas.length){ B.toast('Marca al menos una categoría.',true); return; }
+  if(reemplazar){ // las que ya tienen citas se conservan para no mover citas sin querer; quien administra puede quitarlas después
+    catDraft=catDraft.filter(c=>c.id&&CITAS.some(x=>x.categoria===(CATS.find(k=>k.id===c.id)||{}).nombre)); }
+  nuevas.forEach(x=>{ if(!catDraft.some(c=>c.nombre.toLowerCase()===x.nombre.toLowerCase())) catDraft.push({id:'',nombre:x.nombre}); });
+  $('catSugBox').innerHTML='<p class="note">Listo. Revisa la lista y pulsa <b>Guardar categorías</b>.'+(reemplazar&&catDraft.some(c=>c.id)?' Se conservaron las categorías que ya tienen citas; quítalas si no las necesitas.':'')+'</p>'; pintaCats(); }
 function pintaCats(){ $('catList').innerHTML=catDraft.map((c,i)=>{ const n=c.id?CITAS.filter(x=>x.categoria===(CATS.find(k=>k.id===c.id)||{}).nombre).length:0; return `<div class="catrow"><input type="text" maxlength="120" value="${esc(c.nombre)}" oninput="catDraft[${i}].nombre=this.value"><span class="note" style="min-width:64px">${n} ${n===1?'cita':'citas'}</span><button class="btn sm danger" onclick="catDraft.splice(${i},1);pintaCats()">Quitar</button></div>`; }).join('')||'<p class="note">Sin categorías: todas las citas quedarán en "Sin categoría".</p>'; }
 function catAdd(){ catDraft.push({id:'',nombre:''}); pintaCats(); const ins=$('catList').querySelectorAll('input'); ins[ins.length-1].focus(); }
 async function catSave(){

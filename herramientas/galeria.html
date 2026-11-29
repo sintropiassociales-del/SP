@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://script.google.com https://script.googleusercontent.com; img-src 'self' data: https://drive.google.com https://*.googleusercontent.com; frame-src https://drive.google.com; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Fotografías y videos · Sintropía Social</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--purple:#6B21F5;--purple-light:#F2ECFE;--orange:#FF6B1A;--ink:#1F1B2E;--grey:#6B6878;--line:#E7E2F3;}
+*{box-sizing:border-box} body{margin:0;font-family:'Open Sans',Arial,sans-serif;color:var(--ink);background:#FAF8FF}
+header{background:var(--purple);color:#fff;padding:22px 28px}
+.marca{font-family:Montserrat,Arial,sans-serif;font-weight:800;font-size:22px} .marca span{color:var(--orange)}
+main{max-width:1180px;margin:0 auto;padding:28px 20px 50px}
+h1{font-family:Montserrat,Arial,sans-serif;font-size:26px;margin:0 0 4px}
+.bar{width:64px;height:5px;border-radius:3px;background:linear-gradient(90deg,var(--purple) 70%,var(--orange) 70%);margin:10px 0 14px}
+.meta{color:var(--grey);font-size:14px}
+.filtros{display:flex;gap:8px;margin:20px 0 14px;flex-wrap:wrap}
+.f{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 16px;font-weight:600;font-size:13px;cursor:pointer;color:var(--ink)}
+.f.on{background:var(--purple);border-color:var(--purple);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.it{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.th{position:relative;display:block;width:100%;aspect-ratio:4/3;border:none;padding:0;cursor:zoom-in;background:var(--purple-light)}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.th.sin::after{content:attr(data-t);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--purple);font-weight:700;font-size:13px;padding:10px;text-align:center}
+.play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:48px;height:48px;border-radius:50%;background:rgba(107,33,245,.9);color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;padding-left:3px}
+.cap{padding:8px 10px;font-size:13px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.cap a{color:var(--purple);font-weight:600;text-decoration:none;white-space:nowrap}
+.msg{background:#fff;border:1px solid var(--line);border-radius:14px;padding:28px;text-align:center;color:var(--grey)}
+.mas{display:block;width:100%;margin-top:16px;padding:11px;border-radius:10px;border:1px solid var(--line);background:#fff;font-weight:700;cursor:pointer;color:var(--purple)}
+.lb{position:fixed;inset:0;background:rgba(20,16,32,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:44px 64px 18px;z-index:9}
+.lb .m{flex:1;width:100%;display:flex;align-items:center;justify-content:center;min-height:0}
+.lb img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px}
+.lb iframe{width:min(1100px,100%);aspect-ratio:16/9;max-height:100%;border:none;border-radius:8px;background:#000}
+.lb .c{color:#fff;display:flex;justify-content:space-between;gap:20px;width:100%;max-width:1100px;padding-top:12px;font-size:14px}.lb .c a{color:#fff}
+.lb .x{position:absolute;top:10px;right:16px;background:none;border:none;color:#fff;font-size:26px;cursor:pointer}
+.lb .n{position:absolute;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.12);border:none;color:#fff;font-size:34px;width:46px;height:64px;border-radius:10px;cursor:pointer}.lb .p{left:8px}.lb .s{right:8px}
+footer{text-align:center;color:var(--purple);font-size:13px;padding:10px 0 30px} footer b{font-family:Montserrat,Arial,sans-serif;font-size:16px;display:block;margin-bottom:4px} footer b span{color:var(--orange)}
+@media(max-width:600px){.lb{padding:44px 8px 14px}.lb .n{display:none}}
+</style>
+</head>
+<body>
+<header><div class="marca">Sintropía <span>Social</span></div></header>
+<main id="app"><div class="msg">Cargando…</div></main>
+<footer><b>Sintropía <span>Social</span></b>Fotografías y videos compartidos por Sintropía Social</footer>
+<script>
+const API_URL = 'https://script.google.com/macros/s/AKfycbyTpKk8Apjp13v8ZKZikc80FbgmIyOwli_P83QYon1I5Y8yEnRERHXeFyrDJ9tvH1hRiw/exec';
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const th = (id, w) => 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w' + (w || 600);
+const dl = id => 'https://drive.google.com/uc?export=download&id=' + encodeURIComponent(id);
+const fecha = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' }); };
+let G = null, F = '', VER = 40, LB = null;
+const lista = () => G.items.filter(x => !F || (F === 'video' ? x.tipo === 'video' : x.tipo !== 'video'));
+async function cargar() {
+  const q = new URLSearchParams(location.search), g = q.get('g') || '', k = q.get('k') || '';
+  if (!g || !k) return error('Esta liga está incompleta. Pide a Sintropía Social la liga de tu galería.');
+  try {
+    const r = await fetch(API_URL, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'gal_public', g, k }) });
+    const j = await r.json();
+    if (!j.ok) return error(j.message || 'No se pudo abrir la galería.', j.inst);
+    G = j; pinta();
+  } catch (e) { error('No se pudo conectar. Revisa tu conexión e intenta de nuevo.'); }
+}
+function error(m, inst) { $('app').innerHTML = `${inst ? `<h1>${esc(inst)}</h1><div class="bar"></div>` : ''}<div class="msg">${esc(m)}</div>`; }
+function pinta() {
+  const L = lista(), nf = G.items.filter(x => x.tipo !== 'video').length, nv = G.items.length - nf, vis = L.slice(0, VER);
+  document.title = G.inst + ' · Fotografías y videos · Sintropía Social';
+  $('app').innerHTML = `<h1>${esc(G.inst)}</h1><div class="meta">${esc(G.proyecto)}</div><div class="bar"></div>
+    <div class="meta">${nf} ${nf === 1 ? 'fotografía' : 'fotografías'} · ${nv} ${nv === 1 ? 'video' : 'videos'} · disponible hasta el ${esc(fecha(G.vence))}${G.carpetaUrl ? ` · <a href="${esc(G.carpetaUrl)}" target="_blank" rel="noopener" style="color:var(--purple);font-weight:600">Ver todo en Drive</a>` : ''}</div>
+    <div class="filtros"><button class="f ${F === '' ? 'on' : ''}" data-f="">Todo</button><button class="f ${F === 'foto' ? 'on' : ''}" data-f="foto">Fotografías</button><button class="f ${F === 'video' ? 'on' : ''}" data-f="video">Videos</button></div>
+    ${vis.length ? `<div class="grid">${vis.map((x, i) => `<div class="it"><button class="th" data-i="${i}" data-t="${x.tipo === 'video' ? '' : 'Fotografía'}"><img src="${esc(th(x.fileId, 500))}" alt="${esc(x.desc || x.nombre)}" loading="lazy">${x.tipo === 'video' ? '<span class="play">▶</span>' : ''}</button>
+      <div class="cap"><span>${esc(x.desc || '')}</span><a href="${esc(dl(x.fileId))}" target="_blank" rel="noopener">Descargar</a></div></div>`).join('')}</div>
+      ${L.length > vis.length ? `<button class="mas" id="mas">Ver ${Math.min(40, L.length - vis.length)} más (quedan ${L.length - vis.length})</button>` : ''}` : '<div class="msg">Todavía no hay archivos en esta sección.</div>'}`;
+  document.querySelectorAll('.th img').forEach(im => im.onerror = () => { im.parentNode.classList.add('sin'); im.remove(); });
+  document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { F = b.dataset.f; VER = 40; pinta(); });
+  document.querySelectorAll('.th').forEach(b => b.onclick = () => abre(+b.dataset.i));
+  if ($('mas')) $('mas').onclick = () => { VER += 40; pinta(); };
+}
+function abre(i) { LB = { L: lista(), i }; lb(); }
+function lb() {
+  let o = $('lb'); if (!LB) { if (o) o.remove(); return; }
+  if (!o) { o = document.createElement('div'); o.id = 'lb'; o.className = 'lb'; document.body.appendChild(o); o.onclick = e => { if (e.target === o) { LB = null; lb(); } }; }
+  const x = LB.L[LB.i];
+  o.innerHTML = `<button class="x" title="Cerrar">✕</button>${LB.i > 0 ? '<button class="n p">‹</button>' : ''}${LB.i < LB.L.length - 1 ? '<button class="n s">›</button>' : ''}
+    <div class="m">${x.tipo === 'video' ? `<iframe src="https://drive.google.com/file/d/${encodeURIComponent(x.fileId)}/preview" allow="autoplay; fullscreen" allowfullscreen></iframe>` : `<img src="${esc(th(x.fileId, 2000))}" alt="${esc(x.desc || x.nombre)}">`}</div>
+    <div class="c"><span>${esc(x.desc || '')}</span><span>${LB.i + 1} de ${LB.L.length} · <a href="${esc(dl(x.fileId))}" target="_blank" rel="noopener">Descargar</a></span></div>`;
+  o.querySelector('.x').onclick = () => { LB = null; lb(); };
+  const p = o.querySelector('.p'), s = o.querySelector('.s'); if (p) p.onclick = () => { LB.i--; lb(); }; if (s) s.onclick = () => { LB.i++; lb(); };
+}
+document.addEventListener('keydown', e => { if (!LB) return; if (e.key === 'Escape') LB = null; else if (e.key === 'ArrowRight' && LB.i < LB.L.length - 1) LB.i++; else if (e.key === 'ArrowLeft' && LB.i > 0) LB.i--; lb(); });
+cargar();
+</script>
+</body>
+</html>

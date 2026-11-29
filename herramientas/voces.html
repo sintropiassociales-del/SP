@@ -21413,7 +21413,25 @@ $('#btnDemo').onclick = () => {
 /* ================================================================== Voces → Repositorio bibliográfico (dentro de Track) */
 /* Busca en la transcripción las citas textuales que hablan de cada indicador del proyecto y las guarda en el
    repositorio con sus datos (entrevista, lugar, proyecto, día, hora, minuto e indicador). Todo se revisa antes de guardar. */
-let RV_CORRIENDO = false, RV_CATS = null;
+let RV_CATS = null, RV_JOB = null;   // RV_JOB: búsqueda en curso {P, k, total, detener}
+/* Cada transcripción guarda su avance de búsqueda en el navegador con una llave propia: si cambias de transcripción,
+   recargas la página o se corta la conexión, lo encontrado no se pierde y la búsqueda se puede continuar donde iba. */
+const rvLlave = P => 'voces_rv_' + String((P.creado || '') + '|' + (P.title || P.fileName || '')).replace(/[^\w|:.-]/g, '_').slice(0, 160);
+function rvGuardaAvance(P) { try { localStorage.setItem(rvLlave(P) + SUF, JSON.stringify(P.repo)); } catch (e) { } if (P === PROJ) autosave(); }
+function rvRecupera(P) { // une lo que se guardó aparte (por ejemplo, si la búsqueda siguió mientras veías otra transcripción)
+  let g = null; try { g = JSON.parse(localStorage.getItem(rvLlave(P) + SUF)); } catch (e) { }
+  if (!g) return; const R = P.repo || (P.repo = { meta: {}, props: [] });
+  if ((g.props || []).length > (R.props || []).length || (g.job && (!R.job || (g.job.k || 0) > (R.job.k || 0)))) { P.repo = Object.assign({}, R, g, { meta: Object.assign({}, g.meta || {}, R.meta || {}) }); }
+}
+const RV_TAM = 9000;   // tamaño de cada bloque (caracteres): bloques más cortos responden antes y fallan menos
+function rvBloques(P) {
+  const filas = P.rows.map((r, i) => ({ i, t: r.t || 0, speaker: r.speaker || '', text: (r.text || '').replace(/\{\?([^}]*)\}|\[\?([^\]]*)\]/g, '$1$2') })).filter(r => r.text.trim());
+  const bloques = []; let act = [], tam = 0;
+  for (const f of filas) { if (tam + f.text.length > RV_TAM && act.length) { bloques.push(act); act = []; tam = 0; } act.push(f); tam += f.text.length + 20; }
+  if (act.length) bloques.push(act);
+  return bloques;
+}
+const rvHuella = P => P.rows.length + ':' + P.rows.reduce((a, r) => a + (r.text || '').length, 0);
 function rvFecha(v) { if (!v) return ''; const d = new Date(v + 'T12:00:00'); return isNaN(d) ? v : d.toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' }); }
 async function rvCats() {
   if (RV_CATS) return RV_CATS;
@@ -21425,7 +21443,9 @@ function pintaRepoVoces() {
   let el = $('#repoVoces');
   if (!el) { const ex = $('[data-export="audio"]'); if (!ex) return; ex.insertAdjacentHTML('afterend', '<div id="repoVoces" style="margin-top:14px"></div>'); el = $('#repoVoces'); }
   if (el.contains(document.activeElement)) return;
+  if (!PROJ.repo || !PROJ.repo._rec) { rvRecupera(PROJ); (PROJ.repo || (PROJ.repo = { meta: {}, props: [] }))._rec = 1; }
   const P = PROJ, R = P.repo || (P.repo = { meta: {}, props: [] }), info = window.TRK.info(), inds = info.indicadores || [];
+  const aqui = RV_JOB && RV_JOB.P === P, otra = RV_JOB && RV_JOB.P !== P, J = R.job, pausa = !aqui && J && J.k < J.total;
   const m = R.meta = Object.assign({ entrevista: P.title || '', lugar: '', proyecto: info.name, dia: '', hora: '', categoria: '' }, R.meta || {});
   const listo = P.rows.length && !(P.total && P.hecho < P.total && !P.cancelado), puede = info.canWrite;
   const prop = R.props || [], pend = prop.filter(x => !x.guardada), sel = pend.filter(x => x.sel).length;
@@ -21440,7 +21460,12 @@ function pintaRepoVoces() {
       <div><label class="campo">Hora</label><input type="time" data-m="hora" value="${esc(m.hora)}"></div>
       <div><label class="campo">Categoría del repositorio</label><select data-m="categoria"><option value="">Sin categoría</option></select></div>
     </div>
-    <div class="fila" style="margin-top:12px"><button class="btn pri" data-rv="buscar" ${!puede || !inds.length || !listo || RV_CORRIENDO ? 'disabled' : ''}>${prop.length ? 'Volver a buscar citas' : 'Buscar citas por indicador'}</button><span class="nota rv-est" aria-live="polite">${!listo && P.rows.length ? 'Espera a que termine la transcripción.' : ''}</span></div>
+    <div class="fila" style="margin-top:12px">
+      ${aqui ? `<button class="btn" data-rv="detener">Detener búsqueda</button>`
+        : pausa ? `<button class="btn pri" data-rv="seguir" ${!puede || !inds.length || !listo || otra ? 'disabled' : ''}>Continuar búsqueda (van ${J.k} de ${J.total} partes)</button><button class="btn" data-rv="buscar" ${!puede || !inds.length || !listo || otra ? 'disabled' : ''}>Empezar de nuevo</button>`
+        : `<button class="btn pri" data-rv="buscar" ${!puede || !inds.length || !listo || otra ? 'disabled' : ''}>${prop.length ? 'Volver a buscar citas' : 'Buscar citas por indicador'}</button>`}
+      ${!aqui && J && (J.fallidos || []).length && J.k >= J.total ? `<button class="btn" data-rv="fallidos" ${otra ? 'disabled' : ''}>Reintentar ${J.fallidos.length} ${J.fallidos.length === 1 ? 'parte' : 'partes'} sin respuesta</button>` : ''}
+      <span class="nota rv-est" aria-live="polite">${aqui ? `Buscando citas… parte ${Math.min(RV_JOB.k + 1, RV_JOB.total)} de ${RV_JOB.total}. Puedes revisar y guardar las que ya aparecen.` : otra ? `Hay una búsqueda en curso en «${esc(RV_JOB.P.title || '')}». Espera a que termine o detenla para buscar aquí.` : !listo && P.rows.length ? 'Espera a que termine la transcripción.' : J && J.fin ? esc(J.fin) : pausa ? 'La búsqueda se interrumpió; lo encontrado hasta ahora se conservó.' : ''}</span></div>
     ${prop.length ? `<div class="rv-lista">${prop.map((x, i) => `<div class="rv-it${x.guardada ? ' rv-ok' : ''}">
         <label class="rv-ck"><input type="checkbox" data-sel="${i}" ${x.sel && !x.guardada ? 'checked' : ''} ${x.guardada || !puede ? 'disabled' : ''}></label>
         <div style="flex:1">
@@ -21454,36 +21479,65 @@ function pintaRepoVoces() {
   </div>`;
   rvCats().then(cs => { const s = $('[data-m="categoria"]', el); if (!s) return; s.innerHTML = '<option value="">Sin categoría</option>' + cs.map(c => `<option ${c === m.categoria ? 'selected' : ''}>${esc(c)}</option>`).join(''); });
   $$('[data-m]', el).forEach(i => i.oninput = i.onchange = () => { R.meta[i.dataset.m] = i.value; autosave(); });
-  $$('[data-sel]', el).forEach(i => i.onchange = () => { prop[i.dataset.sel].sel = i.checked; autosave(); rvBoton(); });
+  $$('[data-sel]', el).forEach(i => i.onchange = () => { prop[i.dataset.sel].sel = i.checked; rvGuardaAvance(P); rvBoton(); });
   $$('[data-ind]', el).forEach(i => i.onchange = () => { prop[i.dataset.ind].indicador = i.value; autosave(); });
   $$('[data-cita]', el).forEach(i => i.oninput = () => { prop[i.dataset.cita].cita = i.value; autosave(); });
-  el.onclick = e => { const a = e.target.dataset.rv; if (a === 'buscar') rvBuscar(); else if (a === 'guardar') rvGuardar(); else if (a === 'todas') { const todas = pend.every(x => x.sel); pend.forEach(x => x.sel = !todas); autosave(); document.activeElement && document.activeElement.blur(); pintaRepoVoces(); } };
+  el.onclick = e => { const a = e.target.dataset.rv; if (a === 'buscar') rvBuscar(false); else if (a === 'seguir') rvBuscar(true); else if (a === 'fallidos') rvBuscar('fallidos'); else if (a === 'detener') { if (RV_JOB) { RV_JOB.detener = true; e.target.disabled = true; e.target.textContent = 'Deteniendo…'; } } else if (a === 'guardar') rvGuardar(); else if (a === 'todas') { const todas = pend.every(x => x.sel); pend.forEach(x => x.sel = !todas); autosave(); document.activeElement && document.activeElement.blur(); pintaRepoVoces(); } };
 }
 function rvBoton() { const el = $('#repoVoces'), b = el && $('[data-rv="guardar"]', el); if (!b) return; const n = (PROJ.repo.props || []).filter(x => x.sel && !x.guardada).length; b.disabled = !n; b.textContent = `Guardar ${n} ${n === 1 ? 'cita seleccionada' : 'citas seleccionadas'} en el repositorio`; }
-async function rvBuscar() {
-  const P = PROJ, R = P.repo, est = () => $('#repoVoces .rv-est');
-  if ((R.props || []).some(x => !x.guardada) && !confirm('Se reemplazarán las citas que aún no guardas. ¿Continuar?')) return;
-  const filas = P.rows.map((r, i) => ({ i, t: r.t || 0, speaker: r.speaker || '', text: (r.text || '').replace(/\{\?([^}]*)\}|\[\?([^\]]*)\]/g, '$1$2') })).filter(r => r.text.trim());
-  const bloques = []; let act = [], tam = 0;
-  for (const f of filas) { if (tam + f.text.length > 12000 && act.length) { bloques.push(act); act = []; tam = 0; } act.push(f); tam += f.text.length + 20; }
-  if (act.length) bloques.push(act);
-  RV_CORRIENDO = true; document.activeElement && document.activeElement.blur();
-  const guardadas = (R.props || []).filter(x => x.guardada), nuevas = [];
-  pintaRepoVoces();
-  let fallos = 0;
-  for (let k = 0; k < bloques.length; k++) {
-    if (est()) est().textContent = `Buscando citas… bloque ${k + 1} de ${bloques.length}`;
-    let r = null;
-    for (let intento = 0; intento < 3 && !r; intento++) {
-      try { r = await window.TRK.api('repoVoces', { bloque: bloques[k] }, 300000); }
-      catch (e) { if (e && (e.error === 'invalid' || e.error === 'forbidden')) { RV_CORRIENDO = false; pintaRepoVoces(); if (est()) est().innerHTML = '<span class="mal">' + esc(e.message) + '</span>'; return; } await espera(8000 * (intento + 1)); }
-    }
-    if (!r) { fallos++; continue; }
-    for (const x of r.propuestas) if (!nuevas.concat(guardadas).some(y => y.indicador === x.indicador && y.cita === x.cita)) nuevas.push(Object.assign(x, { sel: x.textual !== false }));
+async function rvBuscar(modo) {
+  if (RV_JOB) return;
+  const P = PROJ, R = P.repo;
+  const bloques = rvBloques(P), huella = rvHuella(P);
+  let J = R.job;
+  if (modo && J && J.huella !== huella && !confirm('La transcripción cambió desde que empezó la búsqueda. Se buscará de nuevo en el texto actual y se conservan las citas ya encontradas. ¿Continuar?')) return;
+  if (!modo || !J || J.huella !== huella) {
+    if (!modo && (R.props || []).some(x => !x.guardada) && !confirm('Se reemplazarán las citas que aún no guardas. ¿Continuar?')) return;
+    if (!modo) R.props = (R.props || []).filter(x => x.guardada);
+    J = R.job = { huella, total: bloques.length, k: 0, fallidos: [], inicio: new Date().toISOString() };
   }
-  R.props = guardadas.concat(nuevas.sort((a, b) => (a.t || 0) - (b.t || 0)));
-  RV_CORRIENDO = false; autosave(); pintaRepoVoces();
-  if (est()) est().innerHTML = (nuevas.length ? `Encontré ${nuevas.length} ${nuevas.length === 1 ? 'cita' : 'citas'}. Revísalas y guarda las que sirvan.` : 'No encontré citas relacionadas con los indicadores.') + (fallos ? ` <span class="mal">${fallos} ${fallos === 1 ? 'bloque no respondió' : 'bloques no respondieron'} (Gemini saturado); vuelve a buscar más tarde.</span>` : '');
+  const pendientes = modo === 'fallidos' ? J.fallidos.slice() : null;
+  if (pendientes) J.fallidos = [];
+  delete J.fin;
+  const run = RV_JOB = { P, k: J.k, total: J.total, detener: false };
+  document.activeElement && document.activeElement.blur();
+  rvGuardaAvance(P); if (P === PROJ) pintaRepoVoces();
+  let nuevas = 0;
+  const agrega = props => { for (const x of props || []) if (!(R.props || []).some(y => y.indicador === x.indicador && y.cita === x.cita)) { (R.props = R.props || []).push(Object.assign(x, { sel: x.textual !== false })); nuevas++; } R.props.sort((a, b) => (a.guardada === b.guardada ? (a.t || 0) - (b.t || 0) : a.guardada ? -1 : 1)); };
+  const parte = async k => {
+    for (let intento = 0; intento < 4; intento++) {
+      if (run.detener) return 'alto';
+      try { const r = await window.TRK.api('repoVoces', { bloque: bloques[k] }, 300000); agrega(r.propuestas); return 'ok'; }
+      catch (e) {
+        if (e && (e.error === 'invalid' || e.error === 'forbidden' || e.error === 'closed')) throw e;
+        await espera(Math.min(60000, 6000 * Math.pow(2, intento)));
+      }
+    }
+    return 'fallo';
+  };
+  try {
+    const lista = pendientes || Array.from({ length: J.total - J.k }, (_, n) => J.k + n);
+    for (const k of lista) {
+      if (run.detener) break;
+      run.k = pendientes ? k : J.k;
+      if (P === PROJ) { const e = $('#repoVoces .rv-est'); if (e) e.textContent = `Buscando citas… parte ${k + 1} de ${J.total}. Puedes revisar y guardar las que ya aparecen.`; }
+      const res = await parte(k);
+      if (res === 'alto') break;
+      if (res === 'fallo' && !J.fallidos.includes(k)) J.fallidos.push(k);
+      if (!pendientes) J.k = k + 1;
+      rvGuardaAvance(P);
+      if (P === PROJ && !$('#repoVoces').contains(document.activeElement)) pintaRepoVoces();
+    }
+    const f = J.fallidos.length;
+    J.fin = run.detener ? `Búsqueda detenida. Se conservaron ${nuevas} ${nuevas === 1 ? 'cita nueva' : 'citas nuevas'}.`
+      : (nuevas ? `Encontré ${nuevas} ${nuevas === 1 ? 'cita nueva' : 'citas nuevas'}. Revísalas y guarda las que sirvan.` : 'No encontré citas nuevas relacionadas con los indicadores.') + (f ? ` ${f} ${f === 1 ? 'parte no respondió' : 'partes no respondieron'} (Gemini saturado): usa «Reintentar».` : '');
+    if (run.detener && !pendientes && J.k < J.total) delete J.fin;
+  } catch (e) {
+    J.fin = 'No se pudo seguir: ' + (e && e.message ? e.message : 'error') + '. Lo encontrado hasta ahora se conservó.';
+  } finally {
+    RV_JOB = null; rvGuardaAvance(P);
+    if (PROJ) pintaRepoVoces();
+  }
 }
 async function rvGuardar() {
   const P = PROJ, R = P.repo, m = R.meta, info = window.TRK.info();
@@ -21495,7 +21549,7 @@ async function rvGuardar() {
   const b = $('#repoVoces [data-rv="guardar"]'), res = $('#repoVoces .rv-res'); b.disabled = true; res.textContent = 'Guardando…';
   try {
     const r = await window.TRK.api('repoBulk', { citas });
-    lista.forEach(x => { x.guardada = true; x.sel = false; }); autosave(); pintaRepoVoces();
+    lista.forEach(x => { x.guardada = true; x.sel = false; }); rvGuardaAvance(P); pintaRepoVoces();
     const out = $('#repoVoces .rv-res') || $('#repoVoces .rv-est'); if (out) out.textContent = `${r.agregadas} ${r.agregadas === 1 ? 'cita guardada' : 'citas guardadas'} en el repositorio bibliográfico del proyecto.`;
     window.TRK.toast('Citas guardadas en el repositorio');
   } catch (e) { b.disabled = false; res.innerHTML = '<span class="mal">' + esc(e.message || 'No se pudo guardar.') + '</span>'; }
