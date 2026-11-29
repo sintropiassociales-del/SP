@@ -501,6 +501,46 @@
   .ml-pv-head{background:#6B21F5; color:#fff; font-weight:700; font-size:22px; padding:22px 34px;} .ml-pv-head span,.ml-pv-foot span{color:#FF6B1A;}
   .ml-pv-body{padding:28px 34px 6px; font-size:15px; line-height:1.6; color:#1F1B2E;}
   .ml-pv-foot{margin:0 34px 24px; border-top:1px solid #E7E2F3; padding-top:18px; text-align:center; color:#6B21F5; font-size:13px;} .ml-pv-foot b{font-size:18px; display:block; margin-bottom:6px;}
+  .gal-msg.err{background:var(--red-light,#FBEAE8);color:#8E2A22;padding:9px 12px;border-radius:8px;font-size:13px;margin-bottom:10px;}
+  .gal-new-row{display:flex;gap:12px;flex-wrap:wrap;}
+  .gal-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-top:16px;}
+  .gal-card{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;display:flex;flex-direction:column;}
+  .gal-cover{position:relative;height:150px;border:none;padding:0;cursor:pointer;background:linear-gradient(135deg,var(--purple),#8B5CF6 60%,var(--orange));overflow:hidden;}
+  .gal-cover img{width:100%;height:100%;object-fit:cover;display:block;}
+  .gal-cover-n{position:absolute;left:10px;bottom:10px;background:rgba(31,27,46,.72);color:#fff;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;}
+  .gal-card-b{padding:12px 14px;display:flex;flex-direction:column;gap:6px;flex:1;}
+  .gal-card-t{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;}
+  .gal-pill{font-size:11px;font-weight:700;padding:2px 9px;border-radius:999px;white-space:nowrap;}
+  .gal-pill.ok{background:var(--ok-light,#E6F6EE);color:#11603F;} .gal-pill.warn{background:var(--orange-light,#FFEFE5);color:#B84A0C;} .gal-pill.exp{background:#FBEAE8;color:#8E2A22;}
+  .gal-liga{display:flex;gap:6px;align-items:center;} .gal-liga input{flex:1;font-size:12px;}
+  .gal-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;} .btn.danger-t{color:#C62828;}
+  .gal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin:14px 0 6px;}
+  .gal-title{margin:2px 0 4px;font-size:20px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+  .gal-add{margin-top:12px;}
+  .gal-drop{border:2px dashed #CBBDF7;border-radius:12px;padding:18px;text-align:center;background:#fff;font-size:14px;}
+  .gal-drop.on{border-color:var(--purple);background:var(--purple-light);}
+  .gal-ups{display:grid;gap:8px;margin-top:10px;} .gal-up{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px;}
+  .gal-up-t{display:flex;justify-content:space-between;gap:10px;font-size:13px;margin-bottom:6px;} .gal-up.err .progress-fill{background:#C62828;} .gal-up.ok .progress-fill{background:var(--ok);}
+  .gal-links{margin-top:12px;font-size:13px;} .gal-links summary{cursor:pointer;color:var(--purple);font-weight:600;} .gal-links textarea{width:100%;min-height:70px;margin-top:8px;}
+  .gal-filtros{display:flex;gap:6px;margin:16px 0 10px;flex-wrap:wrap;}
+  .gal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;}
+  .gal-it{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;display:flex;flex-direction:column;}
+  .gal-th{position:relative;aspect-ratio:4/3;border:none;padding:0;cursor:zoom-in;background:#F5F2FC;overflow:hidden;}
+  .gal-th img{width:100%;height:100%;object-fit:cover;display:block;} .gal-th .gal-ph{display:none;}
+  .gal-th.sin .gal-ph{display:flex;flex-direction:column;align-items:center;justify-content:center;position:absolute;inset:0;color:var(--purple);font-weight:700;font-size:13px;gap:4px;padding:8px;}
+  .gal-th.sin .gal-ph small{font-weight:400;color:var(--grey);font-size:11px;word-break:break-all;}
+  .gal-it.vid .gal-th.sin .gal-ph{justify-content:flex-end;padding-bottom:12px;}
+  .gal-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;background:rgba(107,33,245,.88);color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px;padding-left:3px;box-shadow:0 4px 14px rgba(0,0,0,.25);}
+  .gal-cap{padding:6px 8px 0;font-size:12.5px;min-height:24px;} .gal-cap input{width:100%;font-size:12.5px;padding:5px 7px;}
+  .gal-it-a{display:flex;gap:4px;justify-content:flex-end;padding:4px 6px 6px;} .gal-it-a a,.gal-it-a button{border:1px solid var(--line);background:#fff;border-radius:8px;width:30px;height:28px;display:inline-flex;align-items:center;justify-content:center;color:var(--ink,#1F1B2E);text-decoration:none;cursor:pointer;font-size:13px;}
+  .gal-it-a button{color:#C62828;}
+  .gal-lb{position:fixed;inset:0;background:rgba(20,16,32,.92);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 60px 20px;}
+  .gal-lb-m{flex:1;width:100%;display:flex;align-items:center;justify-content:center;min-height:0;}
+  .gal-lb-m img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px;} .gal-lb-m iframe{width:min(1100px,100%);aspect-ratio:16/9;max-height:100%;border:none;border-radius:8px;background:#000;}
+  .gal-lb-c{color:#fff;display:flex;justify-content:space-between;gap:20px;width:100%;max-width:1100px;padding-top:12px;font-size:14px;} .gal-lb-k{color:#C9C2DC;white-space:nowrap;} .gal-lb-k a{color:#fff;}
+  .gal-lb-x{position:absolute;top:12px;right:16px;background:none;border:none;color:#fff;font-size:24px;cursor:pointer;}
+  .gal-lb-n{position:absolute;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.12);border:none;color:#fff;font-size:34px;width:46px;height:64px;border-radius:10px;cursor:pointer;} .gal-lb-n.p{left:8px;} .gal-lb-n.n{right:8px;}
+  .seg-arch-h{font-size:13.5px;margin:16px 0 8px;color:var(--ink,#1F1B2E);}
 </style>
 </head>
 <body>
@@ -624,10 +664,16 @@
       <div class="herr-grid" id="herrGrid"></div>
       <div class="herr-work hidden" id="herrWork"></div>
       <div id="herrRep"></div>
-      <h3 class="herr-sub">Materiales del proyecto</h3>
+      <div id="toolsSec"><h3 class="herr-sub">Materiales del proyecto</h3>
       <p class="panel-desc">Guías y materiales del proyecto. El aviso de fecha desaparece cuando el material se marca como disponible.</p>
-      <div class="tool-grid" id="toolGrid"></div>
+      <div class="tool-grid" id="toolGrid"></div></div>
       <button class="add-row-btn hidden" id="addToolBtn" onclick="addTool()">Agregar herramienta</button>
+    </section>
+
+    <section class="panel" id="panel-fotos">
+      <h2 class="panel-title" style="margin-top:0;">Fotografías y videos</h2>
+      <p class="panel-desc" id="fotosDesc"></p>
+      <div id="fotosBody"></div>
     </section>
 
     <section class="panel" id="panel-planeacion">
@@ -1361,15 +1407,15 @@ function renderProject(){
   $('reportAdminControls').style.display=canEdit()?'flex':'none';
   renderAll();
 }
-function renderAll(){ renderTabs(); renderReport(); renderDeliverables(); renderLogs(); renderTools(); renderHerr(); renderGoals(); renderGantt(); renderComps(); renderIndicators(); renderSintro(); }
+function renderAll(){ if(GAL.slug!==project.slug){ GAL.slug=project.slug; GAL.lista=null; GAL.err=''; GAL.abierta=''; GAL.subidas=[]; } renderTabs(); renderFotos(); renderReport(); renderDeliverables(); renderLogs(); renderTools(); renderHerr(); renderGoals(); renderGantt(); renderComps(); renderIndicators(); renderSintro(); }
 
 /* ---- pestañas: secuencia numerada, según las herramientas del proyecto y el rol ---- */
-const TAB_DEFS=[['sintro','Sintro Activities'],['entregables','Entregables'],['bitacora','Bitácora de sesiones'],['caja','Caja de herramientas'],['planeacion','Planeación estratégica'],['evaluacion','Evaluación de competencias'],['indicadores','Indicadores']];
+const TAB_DEFS=[['sintro','Sintro Activities'],['entregables','Entregables'],['bitacora','Bitácora de sesiones'],['caja','Caja de herramientas'],['fotos','Fotografías y videos'],['planeacion','Planeación estratégica'],['evaluacion','Evaluación de competencias'],['indicadores','Indicadores']];
 const hasTrack=()=>project.modules!=='activities';
-const segCaja=()=>(project.data.tools||[]).length>0||((project.data.herr||{}).rep||[]).length>0;
+const segCaja=()=>{ const h=project.data.herr||{}; return ['rep','instr','vox','tl'].some(k=>(h[k]||[]).length>0); };
 const hasSA=()=>project.modules!=='track';
 const canSA=()=>(role==='super'||role==='admin')&&hasSA();
-function tabVisible(k){ if(esHerr()) return (k==='caja'&&hasTrack())||(k==='sintro'&&hasSA()); if(esSeg()) return hasTrack()&&(k==='entregables'||k==='bitacora'||k==='planeacion'||(k==='caja'&&segCaja())); if(k==='sintro') return hasSA()&&(canSA()||!!(saData()&&project.data.sa.visible)||project.data.dx.length>0); return hasTrack(); }
+function tabVisible(k){ if(esHerr()) return (k==='caja'&&hasTrack())||(k==='sintro'&&hasSA()); if(esSeg()) return hasTrack()&&['entregables','bitacora','caja','fotos','planeacion'].includes(k); if(k==='sintro') return hasSA()&&(canSA()||!!(saData()&&project.data.sa.visible)||project.data.dx.length>0); return hasTrack(); }
 function renderTabs(){
   const nav=$('projTabs'), vis=TAB_DEFS.filter(t=>tabVisible(t[0]));
   const act=nav.querySelector('.tab.active'); let cur=act?act.dataset.tab:'';
@@ -1493,6 +1539,7 @@ document.addEventListener('click',e=>{
   document.querySelectorAll('#projTabs .tab').forEach(x=>x.classList.remove('active'));
   document.querySelectorAll('#projectView .panel').forEach(x=>x.classList.remove('active'));
   t.classList.add('active'); $('panel-'+t.dataset.tab).classList.add('active'); autoGrowAll($('panel-'+t.dataset.tab));
+  if(t.dataset.tab==='fotos') renderFotos();
 });
 $('modalBg').addEventListener('mousedown',e=>{ if(e.target===$('modalBg') && !reloginResolve) closeModal(); });
 
@@ -1686,20 +1733,173 @@ const HERR_DEFS=[
 ];
 const HERR_TOOL_NAME={instr:'Instrumento',repo:'Repositorio bibliográfico',ter:'Territorio',vox:'Voces',tl:'Task live',dx:'Diagnóstico'};
 let herrUI={open:'',folders:null,embed:'',form:'',tlPanel:null,busy:false};
-function herr(){ const h=project.data.herr; if(!h||typeof h!=='object') project.data.herr={}; const x=project.data.herr; ['instr','ter','vox','tl','rep'].forEach(k=>{ if(!Array.isArray(x[k])) x[k]=[]; }); if(!x.repo) x.repo={cats:[]}; return x; }
+function herr(){ const h=project.data.herr; if(!h||typeof h!=='object') project.data.herr={}; const x=project.data.herr; ['instr','ter','vox','tl','rep','gal'].forEach(k=>{ if(!Array.isArray(x[k])) x[k]=[]; }); if(!x.repo) x.repo={cats:[]}; return x; }
 const canHerr=()=>(role==='super'||role==='admin'||role==='herramientas')&&(role==='super'||project.status==='activo');
 function herrSet(h){ if(h) project.data.herr=h; renderHerr(); }
 async function herrCall(action,body,okMsg,ms){
   try{ const r=await api(action,Object.assign({slug:project.slug},body||{}),false,ms); if(r.herr) herrSet(r.herr); if(okMsg) toast(okMsg); (r.avisos||[]).forEach((a,i)=>setTimeout(()=>toast(a,true),600+i*3400)); return r; }
   catch(e){ toast(herrErr(e),true); return null; }
 }
+/* =========================================================
+   FOTOGRAFÍAS Y VIDEOS — galerías por institución (adaptado de Fotoaus)
+   Los archivos viven en Drive; aquí se suben, se ven y se comparten.
+========================================================= */
+const GAL_PAG=30, GAL_TROZO_PROXY=4*1024*1024;
+const GAL_ACEPTA='image/*,video/*,.heic,.heif,.mov,.mkv,.avi,.wmv,.3gp,.mpg,.mpeg,.flv,.ogv,.mts,.m2ts,.m4v';
+const GAL_FOTO=/\.(jpe?g|png|webp|gif|heic|heif|tiff?|bmp)$/i, GAL_VIDEO=/\.(mp4|m4v|mov|webm|avi|mkv|wmv|3gp|mpe?g|flv|ogv|mts|m2ts)$/i;
+let GAL={lista:null, abierta:'', ver:GAL_PAG, filtro:'', subidas:[], cargando:false, err:'', directo:true, lb:null};
+const galPuede=()=>role==='super'||role==='admin';
+const galThumb=(id,w)=>'https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w'+(w||600);
+const galDescarga=id=>'https://drive.google.com/uc?export=download&id='+encodeURIComponent(id);
+const galVer=id=>'https://drive.google.com/file/d/'+encodeURIComponent(id)+'/view';
+function galTipoArchivo(f){ if(GAL_VIDEO.test(f.name)||/^video\//.test(f.type)) return 'video'; if(GAL_FOTO.test(f.name)||(/^image\//.test(f.type)&&!/svg/.test(f.type))) return 'foto'; return ''; }
+function galTam(n){ return n>=1073741824?(n/1073741824).toFixed(1)+' GB':n>=1048576?(n/1048576).toFixed(n<10485760?1:0)+' MB':Math.max(1,Math.round(n/1024))+' KB'; }
+function galEstado(g){ const d=Math.ceil((Date.parse(g.vence)-Date.now())/86400000); return d<0?['Expirada','exp']:d<14?['Vence pronto','warn']:['Activa','ok']; }
+function galLista(){ return GAL.lista||(project.data.herr&&project.data.herr.gal)||[]; }
+async function galCargar(forzar){
+  if(GAL.cargando||(GAL.lista&&!forzar)) return; GAL.cargando=true;
+  try{ const r=await api('galList',{slug:project.slug}); GAL.lista=r.galerias; GAL.err=''; }
+  catch(e){ GAL.err=e&&e.error==='bad_request'?'El servidor todavía no tiene las fotografías y videos: publica Code.gs y Herramientas.gs como nueva versión.':((e&&e.message)||'No se pudieron cargar las galerías.'); }
+  GAL.cargando=false; renderFotos();
+}
+function galAplicar(r){ if(r&&r.galerias){ GAL.lista=r.galerias; const h=herr(); h.gal=r.galerias.map(g=>Object.assign({},g,{liga:undefined})); } renderFotos(); }
+function renderFotos(){
+  const w=$('fotosBody'); if(!w||!project) return;
+  if(GAL.lista===null&&!GAL.cargando&&!GAL.err&&$('panel-fotos').classList.contains('active')) galCargar();
+  const E=galPuede(), lista=galLista();
+  $('fotosDesc').textContent=E?'Crea una galería por institución, sube fotografías y videos, y comparte con cada institución su liga (sin cuenta) con vigencia. Los archivos se guardan en Drive, en la carpeta del proyecto.':'Fotografías y videos del proyecto, organizados por institución. Puedes verlos y descargarlos.';
+  if(GAL.abierta){ const g=lista.find(x=>x.id===GAL.abierta); if(g){ w.innerHTML=galDetalle(g); galBind(g); return; } GAL.abierta=''; }
+  w.innerHTML=(GAL.err?`<div class="gal-msg err">${esc(GAL.err)}</div>`:'')+(E?`<div class="card tint gal-new"><h3 style="margin:0 0 10px;font-size:15px;color:var(--purple);">Nueva galería</h3>
+      <div class="gal-new-row"><div style="flex:2;min-width:220px;"><label>Institución</label><input type="text" id="galInst" maxlength="150" placeholder="Ej. Secretaría de Salud de Chiapas"></div>
+      <div style="flex:1;min-width:160px;"><label>Vigencia de la liga para la institución</label><select id="galMeses"><option value="3">3 meses</option><option value="6" selected>6 meses</option><option value="12">1 año</option></select></div>
+      <div style="align-self:flex-end;"><button class="btn primary" id="galCrearBtn" onclick="galCrear()">Crear galería</button></div></div>
+      <p class="herr-note" style="margin:8px 0 0;">Se crea una carpeta en Drive para la institución y una liga para compartirle sus fotografías y videos sin cuenta.</p></div>`:'')+
+    (GAL.cargando&&!lista.length?'<p class="empty">Cargando galerías…</p>':!lista.length?'<p class="empty">Aún no hay galerías de fotografías y videos en este proyecto.</p>':
+    `<div class="gal-cards">${lista.map(g=>{ const st=galEstado(g), nf=(g.items||[]).filter(x=>x.tipo!=='video').length, nv=(g.items||[]).filter(x=>x.tipo==='video').length, port=(g.items||[]).find(x=>x.tipo!=='video')||(g.items||[])[0];
+      return `<div class="gal-card"><button class="gal-cover" onclick="galAbrir('${esc(g.id)}')">${port?`<img src="${esc(galThumb(port.fileId,500))}" alt="" loading="lazy" onerror="this.remove()">`:''}<span class="gal-cover-n">${nf} ${nf===1?'foto':'fotos'} · ${nv} ${nv===1?'video':'videos'}</span></button>
+        <div class="gal-card-b"><div class="gal-card-t"><b>${esc(g.inst)}</b><span class="gal-pill ${st[1]}">${st[0]}</span></div>
+        <div class="herr-note">Creada ${esc(fmt(String(g.creado).slice(0,10),true))} · liga vigente hasta ${esc(fmt(String(g.vence).slice(0,10),true))}</div>
+        ${E&&g.liga?galLigaBox(g):''}
+        <div class="gal-acts"><button class="btn small primary" onclick="galAbrir('${esc(g.id)}')">Abrir galería →</button>${E?`<button class="btn small" onclick="galExtender('${esc(g.id)}')">Extender 3 meses</button><button class="btn small danger-t" onclick="galQuitar('${esc(g.id)}')">Quitar galería</button>`:''}</div></div></div>`; }).join('')}</div>`);
+}
+function galLigaBox(g){ return `<div class="gal-liga"><input type="text" readonly value="${esc(g.liga)}" onclick="this.select()"><button class="btn small" onclick="galCopiar(this,${esc(JSON.stringify(g.liga))})">Copiar liga</button></div>`; }
+function galCopiar(b,t){ (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{ b.textContent='Copiada ✓'; setTimeout(()=>b.textContent='Copiar liga',1800); }).catch(()=>toast('Selecciona la liga y cópiala.',true)); }
+function galAbrir(id){ GAL.abierta=id; GAL.ver=GAL_PAG; GAL.filtro=''; renderFotos(); window.scrollTo({top:$('projTabs').offsetTop-10,behavior:'smooth'}); }
+function galCerrar(){ GAL.abierta=''; renderFotos(); }
+async function galCrear(){ const inst=$('galInst').value.trim(); if(!inst){ toast('Escribe el nombre de la institución.',true); return; }
+  const b=$('galCrearBtn'); b.disabled=true; b.textContent='Creando…';
+  try{ const r=await api('galCreate',{slug:project.slug,inst,meses:+$('galMeses').value}); galAplicar(r); toast('Galería creada'); galAbrir(r.id); }
+  catch(e){ toast(e.message||'No se pudo crear la galería.',true); b.disabled=false; b.textContent='Crear galería'; } }
+async function galExtender(id){ try{ galAplicar(await api('galUpdate',{slug:project.slug,g:id,extender:3})); toast('Liga extendida 3 meses'); }catch(e){ toast(e.message||'No se pudo extender.',true); } }
+async function galNuevaLiga(id){ if(!(await askConfirm('¿Cambiar la liga?','La liga actual dejará de funcionar. Tendrás que compartir la nueva con la institución.','Cambiar liga'))) return;
+  try{ galAplicar(await api('galUpdate',{slug:project.slug,g:id,nuevaLiga:true})); toast('Liga nueva lista'); }catch(e){ toast(e.message||'No se pudo cambiar la liga.',true); } }
+async function galQuitar(id){ const g=galLista().find(x=>x.id===id); if(!g) return;
+  if(!(await askConfirm('¿Quitar la galería?',`«${g.inst}» deja de aparecer en la plataforma y su liga deja de funcionar. Las fotografías y videos se quedan en su carpeta de Drive.`,'Quitar galería',true))) return;
+  try{ GAL.abierta=''; galAplicar(await api('galDel',{slug:project.slug,g:id})); toast('Galería quitada'); }catch(e){ toast(e.message||'No se pudo quitar.',true); } }
+function galDetalle(g){
+  const E=galPuede(), st=galEstado(g), items=(g.items||[]).filter(x=>!GAL.filtro||(GAL.filtro==='video'?x.tipo==='video':x.tipo!=='video')), vis=items.slice(0,GAL.ver);
+  const nf=(g.items||[]).filter(x=>x.tipo!=='video').length, nv=(g.items||[]).length-nf;
+  return `<button class="btn small" onclick="galCerrar()">← Volver a las galerías</button>
+  <div class="gal-head"><div><div class="herr-note" style="text-transform:uppercase;letter-spacing:.06em;font-weight:700;">Galería de la institución</div><h3 class="gal-title">${esc(g.inst)} <span class="gal-pill ${st[1]}">${st[0]}</span></h3>
+    <div class="herr-note">${nf} ${nf===1?'fotografía':'fotografías'} · ${nv} ${nv===1?'video':'videos'} · liga vigente hasta ${esc(fmt(String(g.vence).slice(0,10),true))}</div></div>
+    ${E?`<div class="gal-acts"><button class="btn small" onclick="galExtender('${esc(g.id)}')">Extender 3 meses</button><button class="btn small" onclick="galNuevaLiga('${esc(g.id)}')">Cambiar liga</button>${g.carpetaUrl?`<a class="btn small" href="${esc(safeUrl(g.carpetaUrl))}" target="_blank" rel="noopener">Abrir carpeta en Drive</a>`:''}<button class="btn small danger-t" onclick="galQuitar('${esc(g.id)}')">Quitar galería</button></div>`:''}</div>
+  ${E&&g.liga?`<div style="margin:10px 0 4px;"><label>Liga para la institución (sin cuenta, solo ver y descargar)</label>${galLigaBox(g)}</div>`:''}
+  ${E?`<div class="card tint gal-add"><h3 style="margin:0 0 8px;font-size:14px;">Agregar fotografías y videos</h3>
+    <div class="gal-drop" id="galDrop"><input type="file" id="galFiles" multiple accept="${GAL_ACEPTA}" class="hidden" onchange="galElegidos(this.files); this.value=''">
+      <b>Arrastra aquí fotos y videos</b> o <button class="btn small primary" onclick="$('galFiles').click()">Elegir archivos</button>
+      <div class="herr-note" style="margin-top:6px;">Fotos: JPG, PNG, HEIC, WEBP, GIF, TIFF. Videos: MP4, MOV, M4V, WEBM, AVI, MKV, WMV, 3GP, MPEG, FLV, MTS. Hasta 2 GB por archivo; los videos grandes tardan según tu conexión.</div></div>
+    <div id="galUps">${galUpsHtml()}</div>
+    <details class="gal-links"><summary>O agrega lo que ya está en Drive (ligas a archivos o a una carpeta)</summary>
+      <textarea id="galUrls" placeholder="https://drive.google.com/file/d/…/view&#10;https://drive.google.com/drive/folders/…"></textarea>
+      <label class="dl-o" style="margin-top:6px;"><input type="checkbox" id="galSub"> Incluir también las subcarpetas</label>
+      <button class="btn small" style="margin-top:6px;" id="galLinksBtn" onclick="galLigas('${esc(g.id)}')">Agregar desde Drive</button>
+      <p class="herr-note">La carpeta o los archivos deben ser de la cuenta de Sintropía o estar compartidos con ella. Se comparten por liga (solo lectura) para que se vean aquí.</p></details></div>`:''}
+  <div class="view-switch gal-filtros"><button class="vs ${GAL.filtro===''?'on':''}" onclick="GAL.filtro='';GAL.ver=GAL_PAG;renderFotos()">Todo (${(g.items||[]).length})</button><button class="vs ${GAL.filtro==='foto'?'on':''}" onclick="GAL.filtro='foto';GAL.ver=GAL_PAG;renderFotos()">Fotografías (${nf})</button><button class="vs ${GAL.filtro==='video'?'on':''}" onclick="GAL.filtro='video';GAL.ver=GAL_PAG;renderFotos()">Videos (${nv})</button></div>
+  ${vis.length?`<div class="gal-grid">${vis.map((x,i)=>`<div class="gal-it ${x.tipo==='video'?'vid':''}"><button class="gal-th" onclick="galLb('${esc(g.id)}',${i})" title="${esc(x.nombre)}"><img src="${esc(galThumb(x.fileId,500))}" alt="${esc(x.desc||x.nombre)}" loading="lazy" onerror="this.parentNode.classList.add('sin'); this.style.display='none'"><span class="gal-ph">${x.tipo==='video'?'':'Fotografía'}<small>${esc(x.nombre)}</small></span>${x.tipo==='video'?'<span class="gal-play">▶</span>':''}</button>
+      <div class="gal-cap">${E?`<input type="text" value="${esc(x.desc||'')}" maxlength="600" placeholder="Descripción" onchange="galDesc('${esc(g.id)}','${esc(x.id)}',this.value)">`:(x.desc?esc(x.desc):'<span class="herr-note">'+esc(x.nombre)+'</span>')}</div>
+      <div class="gal-it-a"><a href="${esc(galDescarga(x.fileId))}" target="_blank" rel="noopener" title="Descargar">⭳</a><a href="${esc(galVer(x.fileId))}" target="_blank" rel="noopener" title="Abrir en Drive">↗</a>${E?`<button title="Quitar" onclick="galQuitarIt('${esc(g.id)}','${esc(x.id)}')">✕</button>`:''}</div></div>`).join('')}</div>
+    ${items.length>vis.length?`<button class="btn" style="width:100%;margin-top:12px;" onclick="GAL.ver+=GAL_PAG;renderFotos()">Cargar ${Math.min(GAL_PAG,items.length-vis.length)} más (quedan ${items.length-vis.length})</button>`:''}`
+    :'<p class="empty">Esta galería todavía no tiene '+(GAL.filtro==='video'?'videos':GAL.filtro==='foto'?'fotografías':'fotografías ni videos')+'.</p>'}
+  <p class="herr-note" style="margin-top:10px;">Los videos recién subidos pueden tardar unos minutos en verse: Drive los procesa antes de reproducirlos.</p>`;
+}
+function galBind(g){ const d=$('galDrop'); if(!d) return;
+  ['dragenter','dragover'].forEach(ev=>d.addEventListener(ev,e=>{ e.preventDefault(); d.classList.add('on'); }));
+  ['dragleave','drop'].forEach(ev=>d.addEventListener(ev,e=>{ e.preventDefault(); d.classList.remove('on'); }));
+  d.addEventListener('drop',e=>galElegidos(e.dataTransfer.files)); }
+function galUpsHtml(){ if(!GAL.subidas.length) return ''; return `<div class="gal-ups">${GAL.subidas.map(u=>`<div class="gal-up ${u.estado}"><div class="gal-up-t"><span>${u.tipo==='video'?'🎬':'🖼'} ${esc(u.nombre)} <span class="herr-note">${galTam(u.tam)}</span></span><span class="herr-note">${u.estado==='ok'?'Listo':u.estado==='err'?esc(u.msg||'No se pudo subir'):u.estado==='espera'?'En espera':Math.floor(u.pct)+'%'}</span></div><div class="progress-track"><div class="progress-fill" style="width:${u.estado==='ok'?100:u.pct}%"></div></div></div>`).join('')}
+  ${GAL.subidas.every(u=>u.estado==='ok'||u.estado==='err')?`<button class="btn small" style="margin-top:6px;" onclick="GAL.subidas=[];renderFotos()">Limpiar lista</button>`:''}</div>`; }
+function galPintaUps(){ const w=$('galUps'); if(w) w.innerHTML=galUpsHtml(); }
+let galCola=Promise.resolve();
+function galElegidos(fl){
+  const g=GAL.abierta; if(!g) return; const fs=[...fl]; let malos=[];
+  fs.forEach(f=>{ const t=galTipoArchivo(f); if(!t){ malos.push(f.name); return; } if(f.size>2*1073741824){ malos.push(f.name+' (pasa de 2 GB)'); return; }
+    const u={id:Math.random().toString(36).slice(2),nombre:f.name,tam:f.size,tipo:t,pct:0,estado:'espera',f,g}; GAL.subidas.push(u); });
+  if(malos.length) toast('No se pueden subir: '+malos.slice(0,3).join(', ')+(malos.length>3?'…':''),true);
+  galPintaUps();
+  // fotos de dos en dos; los videos, de uno en uno
+  const pend=GAL.subidas.filter(u=>u.estado==='espera'&&!u.encolado); pend.forEach(u=>u.encolado=true);
+  const fotos=pend.filter(u=>u.tipo==='foto'), videos=pend.filter(u=>u.tipo==='video');
+  galCola=galCola.then(async()=>{ for(let i=0;i<fotos.length;i+=2) await Promise.all(fotos.slice(i,i+2).map(galSubir)); for(const v of videos) await galSubir(v); });
+}
+const galB64=blob=>new Promise((ok,ko)=>{ const r=new FileReader(); r.onload=()=>ok(String(r.result).split(',')[1]||''); r.onerror=ko; r.readAsDataURL(blob); });
+async function galSubir(u){
+  u.estado='sub'; galPintaUps();
+  const f=u.f, T=f.size;
+  const inicia=()=>api('galUpStart',{slug:project.slug,g:u.g,nombre:f.name,mime:f.type,tam:T,origen:location.origin},false,90000);
+  try{
+    let st=await inicia(), r=null;
+    if(GAL.directo){ // 1) directo del navegador a Drive (más rápido)
+      try{ let a=0; const paso=st.trozo||8388608;
+        while(a<T){ const b=Math.min(T,a+paso); const res=await fetch(st.sesion,{method:'PUT',headers:{'Content-Range':`bytes ${a}-${b-1}/${T}`},body:f.slice(a,b)});
+          if(res.status===308){ const rg=res.headers.get('Range'); a=rg?(+rg.split('-')[1]+1):b; }
+          else if(res.ok){ const j=await res.json(); r=await api('galUpDone',{slug:project.slug,up:st.up,fileId:j.id}); a=T; }
+          else throw Object.assign(new Error('Drive respondió '+res.status),{drive:true});
+          u.pct=Math.min(99,a/T*100); galPintaUps(); }
+      }catch(e){ if(e&&e.drive) throw e; GAL.directo=false; r=null; st=await inicia(); u.pct=0; }   // el navegador no pudo: se usa el servidor
+    }
+    if(!r){ // 2) por medio del servidor, en trozos
+      let a=0;
+      while(a<T){ const b=Math.min(T,a+GAL_TROZO_PROXY); let x=null;
+        for(let k=0;k<4&&!x;k++){ try{ x=await api('galUpChunk',{slug:project.slug,up:st.up,desde:a,datos:await galB64(f.slice(a,b))},false,180000); }catch(e){ if(e&&(e.error==='invalid'||e.error==='forbidden')||k===3) throw e; await new Promise(z=>setTimeout(z,3000*(k+1))); } }
+        if(x.galerias){ r=x; a=T; } else a=x.recibido||b;
+        u.pct=Math.min(99,a/T*100); galPintaUps(); }
+    }
+    u.estado='ok'; u.pct=100; delete u.f; galAplicar(r);
+  }catch(e){ u.estado='err'; u.msg=(e&&e.message)||'No se pudo subir'; delete u.f; galPintaUps(); }
+  if(GAL.subidas.every(x=>x.estado==='ok'||x.estado==='err')){ const ok=GAL.subidas.filter(x=>x.estado==='ok').length, mal=GAL.subidas.length-ok; toast(mal?`Se subieron ${ok}; ${mal} no se pudieron subir.`:`${ok} ${ok===1?'archivo subido':'archivos subidos'} a la galería.`,!!mal); }
+}
+async function galLigas(id){ const urls=$('galUrls').value.split(/\s+/).map(x=>x.trim()).filter(Boolean); if(!urls.length){ toast('Pega al menos una liga de Drive.',true); return; }
+  const b=$('galLinksBtn'); b.disabled=true; b.textContent='Agregando…';
+  try{ const r=await api('galLinks',{slug:project.slug,g:id,urls,sub:$('galSub').checked},false,330000); galAplicar(r); toast(r.agregados?`${r.agregados} ${r.agregados===1?'archivo agregado':'archivos agregados'}`:'No se encontraron fotos ni videos nuevos en esas ligas.',!r.agregados); if((r.avisos||[]).length) setTimeout(()=>toast(r.avisos[0],true),1200); }
+  catch(e){ toast(e.message||'No se pudieron agregar.',true); b.disabled=false; b.textContent='Agregar desde Drive'; } }
+async function galDesc(gid,iid,v){ try{ galAplicar(await api('galUpdate',{slug:project.slug,g:gid,item:iid,desc:v})); }catch(e){ toast(e.message||'No se guardó la descripción.',true); } }
+async function galQuitarIt(gid,iid){ if(!(await askConfirm('¿Quitar este archivo?','Si lo subiste desde la plataforma, se manda a la papelera de Drive (se puede recuperar ahí durante 30 días).','Quitar',true))) return;
+  try{ galAplicar(await api('galDel',{slug:project.slug,g:gid,item:iid})); }catch(e){ toast(e.message||'No se pudo quitar.',true); } }
+/* visor */
+function galLb(gid,i){ const g=galLista().find(x=>x.id===gid); if(!g) return; const items=(g.items||[]).filter(x=>!GAL.filtro||(GAL.filtro==='video'?x.tipo==='video':x.tipo!=='video')); GAL.lb={items,i}; galLbPinta(); document.addEventListener('keydown',galLbTecla); }
+function galLbPinta(){ const L=GAL.lb; if(!L) return; const x=L.items[L.i]; let o=$('galLb'); if(!o){ o=document.createElement('div'); o.id='galLb'; o.className='gal-lb'; document.body.appendChild(o); o.addEventListener('click',e=>{ if(e.target===o) galLbCerrar(); }); }
+  o.innerHTML=`<button class="gal-lb-x" onclick="galLbCerrar()" title="Cerrar">✕</button>${L.i>0?'<button class="gal-lb-n p" onclick="galLbMover(-1)">‹</button>':''}${L.i<L.items.length-1?'<button class="gal-lb-n n" onclick="galLbMover(1)">›</button>':''}
+  <div class="gal-lb-m">${x.tipo==='video'?`<iframe src="https://drive.google.com/file/d/${encodeURIComponent(x.fileId)}/preview" allow="autoplay; fullscreen" allowfullscreen></iframe>`:`<img src="${esc(galThumb(x.fileId,2000))}" alt="${esc(x.desc||x.nombre)}">`}</div>
+  <div class="gal-lb-c"><span>${esc(x.desc||x.nombre)}</span><span class="gal-lb-k">${L.i+1} de ${L.items.length} · <a href="${esc(galDescarga(x.fileId))}" target="_blank" rel="noopener">Descargar</a> · <a href="${esc(galVer(x.fileId))}" target="_blank" rel="noopener">Abrir en Drive</a></span></div>`; }
+function galLbMover(d){ const L=GAL.lb; if(!L) return; L.i=Math.max(0,Math.min(L.items.length-1,L.i+d)); galLbPinta(); }
+function galLbTecla(e){ if(e.key==='Escape') galLbCerrar(); else if(e.key==='ArrowRight') galLbMover(1); else if(e.key==='ArrowLeft') galLbMover(-1); }
+function galLbCerrar(){ GAL.lb=null; const o=$('galLb'); if(o) o.remove(); document.removeEventListener('keydown',galLbTecla); }
+
 function herrErr(e){ return e&&e.error==='bad_request'?'El servidor todavía no tiene las Herramientas de trabajo: publica Code.gs, Herramientas.gs y Voces.gs como nueva versión.':((e&&e.message)||'No se pudo completar.'); }
 function herrCount(k){ const h=herr(); return {instr:h.instr.length,ter:h.ter.length,vox:h.vox.length,tl:h.tl.length,repo:null}[k]; }
 function renderHerr(){
   const g=$('herrGrid'); if(!g||!project) return; const h=herr();
-  const hd=document.querySelector('#panel-caja .herr-head'); if(hd) hd.classList.toggle('hidden',esSeg());
+  const hd=document.querySelector('#panel-caja .herr-head'); if(hd) hd.classList.toggle('hidden',esSeg()); const ts=$('toolsSec'); if(ts) ts.classList.toggle('hidden',esSeg());
   if(esSeg()){ g.innerHTML=''; $('herrWork').classList.add('hidden'); const w=$('herrRep');
-    w.innerHTML=h.rep.length?`<h3 class="herr-sub" style="margin-top:0;">Documentos sistematizados</h3><div class="herr-list">${repHerr().map(x=>`<div class="herr-item"><div class="ht">${esc(x.titulo)}<span class="herr-badge">${esc(HERR_TOOL_NAME[x.tool]||'')}</span></div><div class="hm">${esc(fmt(x.fecha,true))}${x.resumen?' · '+esc(x.resumen):''}</div>${(x.lineas||[]).length?`<ul style="margin:6px 0 0 18px;font-size:12px;">${x.lineas.slice(0,12).map(l=>`<li>${esc(l)}</li>`).join('')}${x.lineas.length>12?`<li>… y ${x.lineas.length-12} más</li>`:''}</ul>`:''}${x.url?`<div class="ha"><a class="btn small" href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">Abrir documento</a></div>`:''}</div>`).join('')}</div>`:'';
+    // Responsable de seguimiento: solo los archivos producidos, no las herramientas.
+    const arch=(t,url,meta,badge)=>`<div class="herr-item"><div class="ht">${esc(t)}${badge?`<span class="herr-badge">${esc(badge)}</span>`:''}</div>${meta?`<div class="hm">${meta}</div>`:''}${url?`<div class="ha"><a class="btn small" href="${esc(safeUrl(url))}" target="_blank" rel="noopener">Abrir archivo</a></div>`:''}</div>`;
+    const grupos=[
+      ['Documentos sistematizados',repHerr().map(x=>`<div class="herr-item"><div class="ht">${esc(x.titulo)}<span class="herr-badge">${esc(HERR_TOOL_NAME[x.tool]||'')}</span></div><div class="hm">${esc(fmt(x.fecha,true))}${x.resumen?' · '+esc(x.resumen):''}</div>${(x.lineas||[]).length?`<ul style="margin:6px 0 0 18px;font-size:12px;">${x.lineas.slice(0,12).map(l=>`<li>${esc(l)}</li>`).join('')}${x.lineas.length>12?`<li>… y ${x.lineas.length-12} más</li>`:''}</ul>`:''}${x.url?`<div class="ha"><a class="btn small" href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">Abrir documento</a></div>`:''}</div>`)],
+      ['Instrumentos',h.instr.map(x=>arch(x.nombre,x.url,esc([fmt(x.fecha,true),x.carpeta,x.nota].filter(Boolean).join(' · ')),'Instrumento'))],
+      ['Transcripciones',h.vox.map(x=>arch(x.titulo,x.url,esc([fmt(x.fecha,true),x.lengua].filter(Boolean).join(' · ')),'Voces'))],
+      ['Resultados del trabajo en equipos',h.tl.map(x=>arch(x.nombre,x.resultadoUrl,esc(fmt(x.fecha,true)),'Task live'))]
+    ].filter(x=>x[1].length);
+    w.innerHTML=grupos.length?`<h3 class="herr-sub" style="margin-top:0;">Archivos producidos</h3><p class="panel-desc" style="margin-top:0;">Documentos que el equipo produjo con las herramientas de trabajo del proyecto. Puedes abrirlos y consultarlos.</p>`+grupos.map(x=>`<h4 class="seg-arch-h">${x[0]} <span class="herr-note">(${x[1].length})</span></h4><div class="herr-list">${x[1].join('')}</div>`).join(''):'<p class="empty">Todavía no hay archivos producidos en este proyecto.</p>';
     return; }
   g.innerHTML=HERR_DEFS.map(d=>{ const n=herrCount(d[0]); const c=n==null?'Abrir':(n?n+' '+({instr:n===1?'instrumento':'instrumentos',ter:n===1?'mapa':'mapas',vox:n===1?'documento':'documentos',tl:n===1?'sala':'salas'}[d[0]]):'Abrir');
     return `<button class="herr-card ${herrUI.open===d[0]?'on':''}" onclick="openHerr('${d[0]}')"><div class="hk">${d[1]}</div><div class="hn">${d[2]}</div><div class="hd">${d[3]}</div><div class="hc">${c} →</div></button>`; }).join('');
