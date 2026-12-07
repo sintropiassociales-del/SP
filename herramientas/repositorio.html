@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Repositorio bibliográfico · Sintropía Track</title>
-<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Montserrat:wght@600;700&family=Playfair+Display:wght@700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
 :root{--purple:#6B21F5;--purple-dark:#5214C4;--purple-light:#F2ECFE;--orange:#FF6B1A;--orange-dark:#B84A0C;--orange-light:#FFEFE5;--ink:#1F1B2E;--grey:#6B6878;--line:#E7E2F3;--ok:#1F9D6B;--ok-light:#E6F6EE;--red:#D9483D;--red-light:#FBEAE8;}
@@ -66,36 +66,41 @@ mark{background:rgba(255,107,26,.18);color:var(--orange-dark);border-radius:3px;
 .vsw button.on{background:var(--purple);color:#fff}
 .chip.err{background:#FBEAE8;color:#8E2A22}
 /* mapa: bloque oscuro dentro de la página clara */
-.mapa{margin-top:14px;background:#0F0D1A;border-radius:14px;padding:18px 18px 20px;color:#EEEAF6}
+.mapa{margin-top:14px;background:#0F0D1A;border-radius:14px;padding:18px 18px 20px;color:#EEEAF6;font-family:'Open Sans',Arial,sans-serif}
 .m-top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:12px}
-.m-tag{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.2em;color:#A78BFA}
-.m-sub{font-size:13px;color:#A9A3BD;margin-top:4px}
-.m-seg{display:inline-flex;border:1px solid #2A2540;border-radius:6px;overflow:hidden;background:#17142A}
-.m-seg button{background:none;border:none;color:#A9A3BD;padding:9px 13px;font-family:'JetBrains Mono',monospace;font-size:11.5px;letter-spacing:.06em;cursor:pointer}
+.m-tag{font-family:Montserrat,Arial,sans-serif;font-weight:700;font-size:16px;color:#fff}
+.m-sub{font-size:13px;color:#A9A3BD;margin-top:4px;max-width:620px}
+.m-seg{display:inline-flex;border:1px solid #2A2540;border-radius:999px;overflow:hidden;background:#17142A}
+.m-seg button{background:none;border:none;color:#BDB6D2;padding:8px 15px;font-family:'Open Sans',Arial,sans-serif;font-weight:600;font-size:13px;cursor:pointer}
 .m-seg button.on{background:#7C3AED;color:#fff}
-.m-stage{position:relative;border:1px solid #2A2540;border-radius:8px;background:#0B0915;height:560px;overflow:hidden}
-.m-stage svg{width:100%;height:100%;display:block;cursor:grab}.m-stage svg:active{cursor:grabbing}
-.m-lbl{font-family:'JetBrains Mono',monospace;font-size:12.5px;fill:#E8E4F2;pointer-events:none;paint-order:stroke;stroke:#0B0915;stroke-width:5px;stroke-linejoin:round}
-.m-leaf{cursor:pointer}.m-dim{opacity:.08}
+.m-stage{position:relative;border:1px solid #2A2540;border-radius:10px;background:#0B0915;height:560px;overflow:hidden;touch-action:none}
+.m-stage svg{width:100%;height:100%;display:block;cursor:grab;user-select:none}.m-stage svg.arr{cursor:grabbing}
+.m-lbl{font-family:'Open Sans',Arial,sans-serif;font-weight:600;font-size:12.5px;fill:#EEEAF6;pointer-events:none;paint-order:stroke;stroke:#0B0915;stroke-width:5px;stroke-linejoin:round}
+.m-leaf{cursor:pointer;transition:opacity .25s,stroke-width .15s;stroke:#fff;stroke-width:0}.m-leaf:hover{stroke-width:1.6}.m-dim{opacity:.08}
+.m-hub{cursor:move;transition:filter .15s}.m-hub:hover{filter:brightness(1.12)}
+.m-ring{pointer-events:none;filter:drop-shadow(0 0 4px rgba(255,255,255,.55))}
+.m-halo{pointer-events:none;transform-box:fill-box;transform-origin:center;animation:mHalo 1.6s ease-out infinite}
+@keyframes mHalo{0%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(1.9)}}
 .m-zoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
-.m-zoom button{width:30px;height:30px;border-radius:6px;border:1px solid #2A2540;background:#17142A;color:#fff;font-size:15px;cursor:pointer}
-.m-hint{position:absolute;left:12px;bottom:10px;font-family:'JetBrains Mono',monospace;font-size:11px;color:#6E6887}
-.m-tip{position:absolute;pointer-events:none;background:#17142A;border:1px solid #2A2540;border-radius:6px;padding:8px 10px;font-size:12.5px;max-width:310px;line-height:1.45;display:none;color:#EEEAF6}.m-tip span{color:#A9A3BD}
-.m-leg{display:flex;flex-wrap:wrap;gap:8px 18px;margin:14px 0 4px;font-family:'JetBrains Mono',monospace;font-size:12px;color:#CFC9E0}
+.m-zoom button{width:32px;height:32px;border-radius:8px;border:1px solid #2A2540;background:#17142A;color:#fff;font-size:16px;cursor:pointer;font-family:'Open Sans',Arial,sans-serif}
+.m-zoom button:hover{background:#7C3AED}
+.m-hint{position:absolute;left:12px;bottom:10px;font-size:11.5px;color:#6E6887}
+.m-tip{position:absolute;pointer-events:none;background:#17142A;border:1px solid #2A2540;border-radius:8px;padding:8px 10px;font-size:12.5px;max-width:310px;line-height:1.45;display:none;color:#EEEAF6}.m-tip span{color:#A9A3BD}
+.m-leg{display:flex;flex-wrap:wrap;gap:8px 18px;margin:14px 0 4px;font-size:12.5px;color:#CFC9E0}
 .m-leg span{display:inline-flex;align-items:center;gap:7px;cursor:pointer}.m-leg span.m-k{cursor:default;color:#8E88A6}
 .m-leg i{width:11px;height:11px;border-radius:50%;display:inline-block}.m-leg em{font-style:normal;color:#8E88A6}.m-leg span.off{opacity:.3}
-.m-card{margin-top:14px;border:1px solid #2A2540;border-left:4px solid #7C3AED;border-radius:6px;background:#17142A;padding:22px 28px;position:relative}
+.m-card{margin-top:14px;border:1px solid #2A2540;border-left:4px solid #7C3AED;border-radius:10px;background:#17142A;padding:20px 26px;position:relative}
 .m-x{position:absolute;right:14px;top:10px;background:none;border:none;color:#A9A3BD;font-size:20px;cursor:pointer}
-.m-meta{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.1em;color:#A78BFA;text-transform:uppercase}
-.m-card blockquote{font-family:'Playfair Display',Georgia,serif;font-size:23px;font-weight:700;margin:10px 0 12px;line-height:1.32;color:#fff}
+.m-meta{font-size:12px;font-weight:600;color:#A78BFA;text-transform:uppercase;letter-spacing:.06em}
+.m-card blockquote{font-family:'Open Sans',Arial,sans-serif;font-style:italic;font-size:19px;font-weight:600;margin:10px 0 12px;line-height:1.45;color:#fff}
 .m-chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
-.m-chips span{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.05em;padding:4px 9px;border-radius:4px}
+.m-chips span{font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px}
 .m-ind{background:#1D3A2E;color:#8EE0B6}.m-vox{background:#3D2613;color:#F4A76B}.m-pr{background:#2A2246;color:#CBBEF7}
-.m-det{color:#DAD5E8;font-size:14.5px;line-height:1.65}
+.m-det{color:#DAD5E8;font-size:14px;line-height:1.6}.m-det b{color:#fff}
 .m-apa{margin-top:12px;padding-top:12px;border-top:1px solid #2A2540;font-size:13.5px;color:#BDB6D2}
-.m-link{display:inline-block;margin-top:14px;font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.14em;color:#E07A2F;text-decoration:none}
-.m-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;align-items:center}.m-acts span{font-family:'JetBrains Mono',monospace;font-size:11.5px;letter-spacing:.1em;color:#A9A3BD;margin-right:2px}
-.m-acts button{font-family:'JetBrains Mono',monospace;font-size:11.5px;letter-spacing:.08em;background:#fff;color:#1A1726;border:none;border-radius:2px;padding:8px 12px;cursor:pointer}
+.m-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.m-acts button,.m-acts a{font-family:'Open Sans',Arial,sans-serif;font-size:13px;font-weight:600;background:#fff;color:#1F1B2E;border:none;border-radius:8px;padding:7px 13px;cursor:pointer;text-decoration:none}
+.m-acts button:hover,.m-acts a:hover{background:#EFE8FF}
 .pub-band{background:var(--purple);color:#fff;border-radius:12px;padding:12px 16px;margin-bottom:14px;font-size:13px}.pub-band b{font-family:Montserrat,Arial,sans-serif}
 </style>
 </head>
@@ -246,8 +251,10 @@ function pintar(){
   if(VISTA==='mapa'){ mConstruir(); const c=MSEL&&CITAS.find(x=>x.id===MSEL); if(c) mDetalle(c); }
   const q=$('q'); q.oninput=()=>{ clearTimeout(q._t); q._t=setTimeout(()=>{ F.q=q.value.trim(); const pos=q.selectionStart; pintar(); const n=$('q'); n.focus(); try{ n.setSelectionRange(pos,pos); }catch(e){} },250); };
 }
-/* ---- Vista de mapa (cada cita unida a su categoría, indicador, entrevista o proyecto) ---- */
-let VISTA=(()=>{ try{ return localStorage.getItem('repo_vista')||'lista'; }catch(e){ return 'lista'; } })(), GRUPO='cat', MOFF=new Set(), MSEL=null, MT={x:0,y:0,k:1}, MH=[], MN=[];
+/* ---- Vista de mapa (cada cita unida a su categoría, indicador, entrevista o proyecto) ----
+   Movimiento: zoom suave hacia el cursor, arrastre con inercia, categorías que se pueden arrastrar
+   (sus citas las siguen con un resorte) y citas que regresan a su lugar al soltarlas. */
+let VISTA=(()=>{ try{ return localStorage.getItem('repo_vista')||'lista'; }catch(e){ return 'lista'; } })(), GRUPO='cat', MOFF=new Set(), MSEL=null, MT={x:0,y:0,k:1}, MTT=null, MH=[], MN=[], MFIT=null;
 const MPAL=['#7B6FE0','#C9659A','#4F9FD6','#D4A43A','#4FAE7E','#D3606B','#D9763A','#9B87F5','#5DB3A3','#B57BE8','#E08F5B','#6C9BD2'];
 const SINENT='Fuentes bibliográficas', SININD='Sin indicador';
 function proyDe(c){ return c.proyecto||PROY||INFO.name; }
@@ -260,14 +267,14 @@ function mGrupos(){
 }
 function setVista(v){ VISTA=v; try{ localStorage.setItem('repo_vista',v); }catch(e){} pintar(); }
 function mapaHtml(){
-  return `<div class="mapa"><div class="m-top"><div><div class="m-tag">MAPA DE CITAS</div><div class="m-sub">Cada punto es una cita. Los filtros de arriba encienden las que coinciden.</div></div>
-    <div class="m-seg">${[['cat','CATEGORÍA'],['ind','INDICADOR'],['ent','ENTREVISTA'],['proy','PROYECTO']].map(g=>`<button class="${GRUPO===g[0]?'on':''}" onclick="mGrupo('${g[0]}')">${g[1]}</button>`).join('')}</div></div>
-    <div class="m-stage" id="mStage"><svg id="mSvg"><g id="mVp"><g id="mL"></g><g id="mN"></g></g></svg>
-      <div class="m-zoom"><button onclick="mZoom(1.2)" title="Acercar">+</button><button onclick="mZoom(1/1.2)" title="Alejar">−</button><button onclick="MT={x:0,y:0,k:1};mAplT()" title="Centrar">⤢</button></div>
-      <div class="m-hint">arrastra · acerca con la rueda · clic en un punto</div><div class="m-tip" id="mTip"></div></div>
+  return `<div class="mapa"><div class="m-top"><div><div class="m-tag">Mapa de citas</div><div class="m-sub">Cada punto es una cita. Arrastra una categoría y sus citas la siguen; los filtros de arriba encienden las que coinciden.</div></div>
+    <div class="m-seg">${[['cat','Categoría'],['ind','Indicador'],['ent','Entrevista'],['proy','Proyecto']].map(g=>`<button class="${GRUPO===g[0]?'on':''}" onclick="mGrupo('${g[0]}')">${g[1]}</button>`).join('')}</div></div>
+    <div class="m-stage" id="mStage"><svg id="mSvg"><g id="mVp"><g id="mL"></g><g id="mN"></g><g id="mT"></g></g></svg>
+      <div class="m-zoom"><button onclick="mZoomBtn(1.35)" title="Acercar">+</button><button onclick="mZoomBtn(1/1.35)" title="Alejar">−</button><button onclick="mCentrar()" title="Ver todo">⤢</button></div>
+      <div class="m-hint">Arrastra el fondo para moverte · rueda o botones para acercar · arrastra una categoría · clic en un punto</div><div class="m-tip" id="mTip"></div></div>
     <div class="m-leg" id="mLeg"></div><div id="mDet"></div></div>`;
 }
-function mGrupo(g){ GRUPO=g; MOFF.clear(); MSEL=null; MT={x:0,y:0,k:1}; pintar(); }
+function mGrupo(g){ GRUPO=g; MOFF.clear(); MSEL=null; MT={x:0,y:0,k:1}; MTT=null; MFIT=null; pintar(); }
 function mConstruir(){
   const st=$('mStage'); if(!st) return; const W=st.clientWidth||900, H=st.clientHeight||560;
   let sd=11; const rnd=()=>(sd=(sd*9301+49297)%233280)/233280;
@@ -279,44 +286,90 @@ function mConstruir(){
   for(let it=0;it<500;it++){ for(let i=0;i<MH.length;i++) for(let j=i+1;j<MH.length;j++){ const a=MH[i],b=MH[j]; let dx=b.x-a.x,dy=b.y-a.y,d=Math.sqrt(dx*dx+dy*dy)||1, min=a.L+b.L+(Math.abs(dy)>Math.abs(dx)?80:110);
       if(d<min){ const p=(min-d)/4; dx/=d; dy/=d; a.x-=dx*p; a.y-=dy*p; b.x+=dx*p; b.y+=dy*p; } }
     MH.forEach(h=>{ h.x+=(W/2-h.x)*.004; h.y+=(H/2-h.y)*.008; h.x=Math.max(h.L+20,Math.min(W-h.L-20,h.x)); h.y=Math.max(h.L+28,Math.min(H-h.L-12,h.y)); }); }
-  // si no caben, se aleja la vista para que se vea todo
+  // cada cita guarda su lugar relativo a su categoría; al construir, sale del centro y se acomoda con un resorte
+  MH.forEach(h=>{ h.tx=h.x; h.ty=h.y; h.vx=h.vy=0; h.an.forEach((a,ri)=>a.t.forEach((n,i)=>{ const ang=h.g+ri*.25+i/a.t.length*Math.PI*2, rr=a.R+(n.j-.5)*12; n.ox=Math.cos(ang)*rr; n.oy=Math.sin(ang)*rr; n.x=h.x+n.ox*.15; n.y=h.y+n.oy*.15; n.vx=n.vy=0; n.k=.05+n.j*.05; })); });
   const xs=MH.flatMap(h=>[h.x-h.L,h.x+h.L]), ys=MH.flatMap(h=>[h.y-h.L-24,h.y+h.L]);
-  if(xs.length){ const bw=Math.max(...xs)-Math.min(...xs)+40, bh=Math.max(...ys)-Math.min(...ys)+40, k=Math.min(1,W/bw,H/bh); if(k<1&&MT.k===1&&!MT.x&&!MT.y){ MT={k,x:(W-W*k)/2,y:(H-H*k)/2}; } }
-  MH.forEach(h=>h.an.forEach((a,ri)=>a.t.forEach((n,i)=>{ const ang=h.g+ri*.25+i/a.t.length*Math.PI*2, rr=a.R+(n.j-.5)*12; n.x=h.x+Math.cos(ang)*rr; n.y=h.y+Math.sin(ang)*rr; })));
-  mDibujar(); mEventos();
+  if(xs.length){ const bw=Math.max(...xs)-Math.min(...xs)+40, bh=Math.max(...ys)-Math.min(...ys)+40, k=Math.min(1,W/bw,H/bh); MFIT={k,x:(W-W*k)/2,y:(H-H*k)/2}; if(MT.k===1&&!MT.x&&!MT.y) MT={...MFIT}; }
+  mDibujar(); mEventos(); mAnimar();
 }
 function mEl(t,a){ const e=document.createElementNS('http://www.w3.org/2000/svg',t); for(const k in a) e.setAttribute(k,a[k]); return e; }
+/** Crea los elementos una vez; el movimiento solo actualiza posiciones. */
 function mDibujar(){
-  const L=$('mL'),N=$('mN'); if(!L) return; L.innerHTML=''; N.innerHTML='';
-  MN.forEach(n=>{ if(MOFF.has(n.h.n)) return; const ok=pasa(n.c); L.appendChild(mEl('line',{x1:n.h.x,y1:n.h.y,x2:n.x,y2:n.y,stroke:'#6E6887','stroke-opacity':ok?.55:.07,'stroke-width':1})); });
-  MN.forEach(n=>{ if(MOFF.has(n.h.n)) return; const ok=pasa(n.c), s=MSEL===n.c.id;
-    const c=mEl('circle',{cx:n.x,cy:n.y,r:s?n.r+3:n.r,fill:n.c.origen==='voces'?'#7C3AED':'#9B7BFF',stroke:s?'#fff':'none','stroke-width':s?2.5:0,class:'m-leaf'+(ok?'':' m-dim')});
-    c.onmouseenter=c.onmousemove=e=>mTip(e,n); c.onmouseleave=()=>$('mTip').style.display='none';
-    c.onclick=e=>{ e.stopPropagation(); MSEL=n.c.id; mDibujar(); mDetalle(n.c); }; N.appendChild(c); });
-  MH.forEach(h=>{ if(MOFF.has(h.n)) return; N.appendChild(mEl('circle',{cx:h.x,cy:h.y,r:h.r,fill:h.col})); });
-  MH.forEach(h=>{ if(MOFF.has(h.n)) return; const t=mEl('text',{x:h.x,y:h.y-h.r-9,'text-anchor':'middle',class:'m-lbl'}); t.textContent=(h.n.length>40?h.n.slice(0,38)+'…':h.n)+' · '+h.cnt; N.appendChild(t); });
+  const L=$('mL'),N=$('mN'),T=$('mT'); if(!L) return; L.innerHTML=''; N.innerHTML=''; T.innerHTML='';
+  MN.forEach(n=>{ n.el=n.ln=null; if(MOFF.has(n.h.n)) return; const ok=pasa(n.c), s=MSEL===n.c.id;
+    n.ln=mEl('line',{stroke:s?'#FFFFFF':'#6E6887','stroke-opacity':s?.9:ok?.5:.07,'stroke-width':s?1.6:1}); L.appendChild(n.ln);
+    n.el=mEl('circle',{r:n.r,fill:n.c.origen==='voces'?'#7C3AED':'#9B7BFF',class:'m-leaf'+(ok?'':' m-dim')+(s?' m-on':'')});
+    n.el.onmouseenter=n.el.onmousemove=e=>{ if(!mDrag) mTip(e,n); }; n.el.onmouseleave=()=>$('mTip').style.display='none';
+    n.el.addEventListener('pointerdown',e=>mInicio(e,{tipo:'cita',n}));
+    N.appendChild(n.el); });
+  MH.forEach(h=>{ h.el=h.lb=null; if(MOFF.has(h.n)) return;
+    h.el=mEl('circle',{r:h.r,fill:h.col,class:'m-hub'}); h.el.addEventListener('pointerdown',e=>mInicio(e,{tipo:'hub',h})); N.appendChild(h.el);
+    h.lb=mEl('text',{'text-anchor':'middle',class:'m-lbl'}); h.lb.textContent=(h.n.length>40?h.n.slice(0,38)+'…':h.n)+' · '+h.cnt; T.appendChild(h.lb); });
+  // anillo blanco de la cita elegida
+  const sel=MN.find(n=>n.el&&MSEL===n.c.id); MSELN=sel||null;
+  if(sel){ MRING=mEl('circle',{r:sel.r+6,fill:'none',stroke:'#FFFFFF','stroke-width':2.2,class:'m-ring'}); MHALO=mEl('circle',{r:sel.r+6,fill:'none',stroke:'#FFFFFF','stroke-width':1.2,class:'m-halo'}); N.appendChild(MHALO); N.appendChild(MRING); } else { MRING=MHALO=null; }
   $('mLeg').innerHTML=MH.map(h=>`<span class="${MOFF.has(h.n)?'off':''}" data-h="${esc(h.n)}" title="${esc(h.n)}"><i style="background:${h.col}"></i>${esc(h.n.length>48?h.n.slice(0,46)+'…':h.n)} <em>${h.cnt}</em></span>`).join('')+`<span class="m-k"><i style="background:#7C3AED"></i>Cita de Voces</span><span class="m-k"><i style="background:#9B7BFF"></i>Fuente bibliográfica</span>`;
-  document.querySelectorAll('#mLeg [data-h]').forEach(s=>s.onclick=()=>{ const n=s.dataset.h; MOFF.has(n)?MOFF.delete(n):MOFF.add(n); mDibujar(); });
-  mAplT();
+  document.querySelectorAll('#mLeg [data-h]').forEach(s=>s.onclick=()=>{ const n=s.dataset.h; MOFF.has(n)?MOFF.delete(n):MOFF.add(n); mDibujar(); mAnimar(); });
+  mPosiciones(); mAplT();
+}
+let MSELN=null, MRING=null, MHALO=null;
+function mPosiciones(){
+  MN.forEach(n=>{ if(!n.el) return; n.el.setAttribute('cx',n.x); n.el.setAttribute('cy',n.y); n.ln.setAttribute('x1',n.h.x); n.ln.setAttribute('y1',n.h.y); n.ln.setAttribute('x2',n.x); n.ln.setAttribute('y2',n.y); });
+  MH.forEach(h=>{ if(!h.el) return; h.el.setAttribute('cx',h.x); h.el.setAttribute('cy',h.y); h.lb.setAttribute('x',h.x); h.lb.setAttribute('y',h.y-h.r-10); });
+  if(MRING&&MSELN){ [MRING,MHALO].forEach(e=>{ e.setAttribute('cx',MSELN.x); e.setAttribute('cy',MSELN.y); }); }
+}
+/* ---- animación: resortes para categorías y citas, zoom suave e inercia ---- */
+let mRaf=0, mInercia=null;
+function mAnimar(){ if(!mRaf) mRaf=requestAnimationFrame(mPaso); }
+function mPaso(){
+  mRaf=0; let mov=false;
+  MH.forEach(h=>{ if(mDrag&&mDrag.h===h) return; const ax=(h.tx-h.x)*.18, ay=(h.ty-h.y)*.18; h.vx=(h.vx+ax)*.62; h.vy=(h.vy+ay)*.62; h.x+=h.vx; h.y+=h.vy; if(Math.abs(h.vx)+Math.abs(h.vy)>.02) mov=true; });
+  MN.forEach(n=>{ if(mDrag&&mDrag.n===n) return; const tx=n.h.x+n.ox, ty=n.h.y+n.oy; n.vx=(n.vx+(tx-n.x)*n.k)*.8; n.vy=(n.vy+(ty-n.y)*n.k)*.8; n.x+=n.vx; n.y+=n.vy; if(Math.abs(n.vx)+Math.abs(n.vy)>.02||Math.abs(tx-n.x)+Math.abs(ty-n.y)>.3) mov=true; });
+  if(MTT){ const f=.2; MT.k+=(MTT.k-MT.k)*f; MT.x+=(MTT.x-MT.x)*f; MT.y+=(MTT.y-MT.y)*f; if(Math.abs(MTT.k-MT.k)<.001&&Math.abs(MTT.x-MT.x)<.3&&Math.abs(MTT.y-MT.y)<.3){ MT={...MTT}; MTT=null; } else mov=true; }
+  if(mInercia&&!mDrag){ MT.x+=mInercia.vx; MT.y+=mInercia.vy; mInercia.vx*=.9; mInercia.vy*=.9; if(Math.abs(mInercia.vx)+Math.abs(mInercia.vy)<.15) mInercia=null; else mov=true; }
+  mPosiciones(); mAplT();
+  if(mov||mDrag) mAnimar();
 }
 function mTip(e,n){ const t=$('mTip'), r=$('mStage').getBoundingClientRect(); t.innerHTML=`<b>“${esc(n.c.cita.length>160?n.c.cita.slice(0,158)+'…':n.c.cita)}”</b><br><span>${esc([n.c.entrevista||n.c.autor,n.c.categoria].filter(Boolean).join(' · '))}</span>`; t.style.display='block'; t.style.left=Math.max(6,Math.min(r.width-320,e.clientX-r.left+14))+'px'; t.style.top=(e.clientY-r.top+14)+'px'; }
 function citaCorta(c){ return '“'+c.cita+'” ('+(c.origen==='voces'?[c.entrevista,c.lugar,c.dia]:[c.autor,c.anio,c.pagina?'p. '+c.pagina:'']).filter(Boolean).join(', ')+')'; }
+function mElegir(n){ MSEL=n.c.id; mDibujar(); mDetalle(n.c); mAnimar(); }
 function mDetalle(c){
   $('mDet').innerHTML=`<div class="m-card"><button class="m-x" onclick="MSEL=null;mDibujar();$('mDet').innerHTML=''" title="Cerrar">✕</button>
     <div class="m-meta">${esc([c.dia||c.anio,c.categoria].filter(Boolean).join(' · '))}</div><blockquote>“${esc(c.cita)}”</blockquote>
-    <div class="m-chips">${c.indicador?`<span class="m-ind">INDICADOR · ${esc(c.indicador)}</span>`:''}${c.origen==='voces'?'<span class="m-vox">VOCES</span>':''}${c.proyecto?`<span class="m-pr">${esc(c.proyecto)}</span>`:''}</div>
-    <div class="m-det">${c.origen==='voces'||c.entrevista?esc([c.entrevista,c.lugar,c.hora?c.hora+' h':'',c.pagina&&c.origen==='voces'?'minuto '+c.pagina:'',c.poblacion].filter(Boolean).join(' · ')):esc([c.autor,c.anio,c.publicacion,c.pagina?'p. '+c.pagina:''].filter(Boolean).join(' · '))}</div>
+    <div class="m-chips">${c.indicador?`<span class="m-ind">Indicador: ${esc(c.indicador)}</span>`:''}${c.origen==='voces'?'<span class="m-vox">Voces</span>':''}${c.proyecto?`<span class="m-pr">${esc(c.proyecto)}</span>`:''}</div>
+    <div class="m-det">${c.origen==='voces'||c.entrevista?`<b>${esc(c.entrevista||'')}</b>`+esc([c.lugar,c.hora?c.hora+' h':'',c.pagina&&c.origen==='voces'?'minuto '+c.pagina:'',c.poblacion].filter(Boolean).map(x=>' · '+x).join('')):`<b>${esc(c.autor||'')}</b>`+esc([c.anio,c.publicacion,c.pagina?'p. '+c.pagina:''].filter(Boolean).map(x=>' · '+x).join(''))}</div>
     ${c.apa?`<div class="m-apa">${esc(c.apa)}</div>`:''}
-    ${safe(c.link)?`<a class="m-link" href="${esc(c.link)}" target="_blank" rel="noopener">VER LA FUENTE ↗</a>`:''}
-    <div class="m-acts"><span>ACCIONES:</span>${c.apa?`<button onclick="copiar(${esc(JSON.stringify(c.apa))},this)">COPIAR APA</button>`:''}<button onclick="copiar(${esc(JSON.stringify(citaCorta(c)))},this)">COPIAR CITA</button>${PUEDE?`<button onclick="abrirCita('${c.id}')">EDITAR</button>`:''}</div></div>`; }
+    <div class="m-acts">${c.apa?`<button onclick="copiar(${esc(JSON.stringify(c.apa))},this)">Copiar APA</button>`:''}<button onclick="copiar(${esc(JSON.stringify(citaCorta(c)))},this)">Copiar cita</button>${safe(c.link)?`<a href="${esc(c.link)}" target="_blank" rel="noopener">Fuente ↗</a>`:''}${PUEDE?`<button onclick="abrirCita('${c.id}')">Editar</button>`:''}</div></div>`; }
 function mAplT(){ const v=$('mVp'); if(v) v.setAttribute('transform',`translate(${MT.x},${MT.y}) scale(${MT.k})`); }
-function mZoom(f,cx,cy){ const r=$('mStage').getBoundingClientRect(); cx=cx??r.width/2; cy=cy??r.height/2; const k=Math.max(.3,Math.min(4,MT.k*f)); MT.x=cx-(cx-MT.x)*k/MT.k; MT.y=cy-(cy-MT.y)*k/MT.k; MT.k=k; mAplT(); }
+/** Zoom suave hacia un punto: se fija la meta y la animación llega a ella poco a poco. */
+function mZoomHacia(k,cx,cy){ const b=MTT||MT, k2=Math.max(.3,Math.min(4,k)); MTT={k:k2,x:cx-(cx-b.x)*k2/b.k,y:cy-(cy-b.y)*k2/b.k}; mInercia=null; mAnimar(); }
+function mZoomBtn(f){ const r=$('mStage').getBoundingClientRect(); mZoomHacia((MTT||MT).k*f,r.width/2,r.height/2); }
+function mCentrar(){ MTT=MFIT?{...MFIT}:{x:0,y:0,k:1}; mInercia=null; MH.forEach(h=>{ h.tx=h.x0??h.tx; h.ty=h.y0??h.ty; }); mAnimar(); }
 let mDrag=null;
+function mPunto(e){ const r=$('mStage').getBoundingClientRect(); return {sx:e.clientX-r.left,sy:e.clientY-r.top,x:(e.clientX-r.left-MT.x)/MT.k,y:(e.clientY-r.top-MT.y)/MT.k}; }
+function mInicio(e,o){ e.stopPropagation(); e.preventDefault(); const p=mPunto(e); $('mTip').style.display='none';
+  mDrag=Object.assign({x0:e.clientX,y0:e.clientY,movio:false,t:performance.now()},o);
+  if(o.tipo==='hub'){ const h=o.h; if(h.x0==null){ h.x0=h.tx; h.y0=h.ty; } mDrag.dx=p.x-h.x; mDrag.dy=p.y-h.y; }
+  if(o.tipo==='cita'){ mDrag.dx=p.x-o.n.x; mDrag.dy=p.y-o.n.y; }
+  if(o.tipo==='fondo'){ mDrag.tx=MT.x; mDrag.ty=MT.y; mDrag.vx=0; mDrag.vy=0; mDrag.lx=e.clientX; mDrag.ly=e.clientY; MTT=null; mInercia=null; $('mSvg').classList.add('arr'); }
+  mAnimar(); }
+function mMover(e){ if(!mDrag) return; const d=Math.abs(e.clientX-mDrag.x0)+Math.abs(e.clientY-mDrag.y0); if(d>4) mDrag.movio=true; const p=mPunto(e);
+  if(mDrag.tipo==='fondo'){ MT.x=mDrag.tx+e.clientX-mDrag.x0; MT.y=mDrag.ty+e.clientY-mDrag.y0; mDrag.vx=e.clientX-mDrag.lx; mDrag.vy=e.clientY-mDrag.ly; mDrag.lx=e.clientX; mDrag.ly=e.clientY; }
+  else if(mDrag.tipo==='hub'&&mDrag.movio){ const h=mDrag.h; h.x=h.tx=p.x-mDrag.dx; h.y=h.ty=p.y-mDrag.dy; h.vx=h.vy=0; }
+  else if(mDrag.tipo==='cita'&&mDrag.movio){ const n=mDrag.n; n.x=p.x-mDrag.dx; n.y=p.y-mDrag.dy; n.vx=n.vy=0; }
+  mAnimar(); }
+function mFin(){ if(!mDrag) return; const D=mDrag; mDrag=null; $('mSvg')&&$('mSvg').classList.remove('arr');
+  if(D.tipo==='fondo'&&D.movio&&(Math.abs(D.vx)+Math.abs(D.vy)>2)) mInercia={vx:D.vx,vy:D.vy};
+  if(!D.movio&&D.tipo==='cita') mElegir(D.n);
+  else if(!D.movio&&D.tipo==='hub'){ if(GRUPO==='cat'){ F.cat=F.cat===D.h.n?'':D.h.n; pintar(); return; } }
+  mAnimar(); }
 function mEventos(){ const s=$('mSvg'); if(!s) return;
-  s.addEventListener('wheel',e=>{ e.preventDefault(); const r=$('mStage').getBoundingClientRect(); mZoom(e.deltaY<0?1.12:1/1.12,e.clientX-r.left,e.clientY-r.top); },{passive:false});
-  s.addEventListener('mousedown',e=>{ mDrag={x:e.clientX,y:e.clientY,tx:MT.x,ty:MT.y}; }); }
-addEventListener('mousemove',e=>{ if(!mDrag) return; MT.x=mDrag.tx+e.clientX-mDrag.x; MT.y=mDrag.ty+e.clientY-mDrag.y; mAplT(); });
-addEventListener('mouseup',()=>{ mDrag=null; });
+  s.addEventListener('wheel',e=>{ e.preventDefault(); const r=$('mStage').getBoundingClientRect(); const f=Math.exp(-Math.max(-60,Math.min(60,e.deltaY))*(e.ctrlKey?.01:.0025)); mZoomHacia((MTT||MT).k*f,e.clientX-r.left,e.clientY-r.top); },{passive:false});
+  s.addEventListener('pointerdown',e=>{ if(e.button!==0) return; mInicio(e,{tipo:'fondo'}); });
+  s.addEventListener('dblclick',e=>{ const r=$('mStage').getBoundingClientRect(); mZoomHacia((MTT||MT).k*1.6,e.clientX-r.left,e.clientY-r.top); }); }
+addEventListener('pointermove',mMover);
+addEventListener('pointerup',mFin);
+addEventListener('pointercancel',mFin);
 
 /* ---- Liga para compartir el repositorio (solo lectura, con vigencia) ---- */
 let LIGA=null;
