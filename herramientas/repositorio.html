@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Repositorio bibliográfico · Sintropía Track</title>
-<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Montserrat:wght@600;700&family=Playfair+Display:wght@700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
 :root{--purple:#6B21F5;--purple-dark:#5214C4;--purple-light:#F2ECFE;--orange:#FF6B1A;--orange-dark:#B84A0C;--orange-light:#FFEFE5;--ink:#1F1B2E;--grey:#6B6878;--line:#E7E2F3;--ok:#1F9D6B;--ok-light:#E6F6EE;--red:#D9483D;--red-light:#FBEAE8;}
@@ -61,6 +61,42 @@ mark{background:rgba(255,107,26,.18);color:var(--orange-dark);border-radius:3px;
 .sugbox{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px;background:#FAF8FF}
 .sugit{display:flex;gap:8px;align-items:flex-start;padding:5px 0;font-weight:400;margin:0}.sugit input{width:auto;margin-top:3px}
 .catrow input{flex:1}
+.vsw{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:#fff}
+.vsw button{font:inherit;font-size:13px;font-weight:600;border:none;background:none;padding:7px 16px;cursor:pointer;color:var(--grey)}
+.vsw button.on{background:var(--purple);color:#fff}
+.chip.err{background:#FBEAE8;color:#8E2A22}
+/* mapa: bloque oscuro dentro de la página clara */
+.mapa{margin-top:14px;background:#0F0D1A;border-radius:14px;padding:18px 18px 20px;color:#EEEAF6}
+.m-top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.m-tag{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.2em;color:#A78BFA}
+.m-sub{font-size:13px;color:#A9A3BD;margin-top:4px}
+.m-seg{display:inline-flex;border:1px solid #2A2540;border-radius:6px;overflow:hidden;background:#17142A}
+.m-seg button{background:none;border:none;color:#A9A3BD;padding:9px 13px;font-family:'JetBrains Mono',monospace;font-size:11.5px;letter-spacing:.06em;cursor:pointer}
+.m-seg button.on{background:#7C3AED;color:#fff}
+.m-stage{position:relative;border:1px solid #2A2540;border-radius:8px;background:#0B0915;height:560px;overflow:hidden}
+.m-stage svg{width:100%;height:100%;display:block;cursor:grab}.m-stage svg:active{cursor:grabbing}
+.m-lbl{font-family:'JetBrains Mono',monospace;font-size:12.5px;fill:#E8E4F2;pointer-events:none;paint-order:stroke;stroke:#0B0915;stroke-width:5px;stroke-linejoin:round}
+.m-leaf{cursor:pointer}.m-dim{opacity:.08}
+.m-zoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
+.m-zoom button{width:30px;height:30px;border-radius:6px;border:1px solid #2A2540;background:#17142A;color:#fff;font-size:15px;cursor:pointer}
+.m-hint{position:absolute;left:12px;bottom:10px;font-family:'JetBrains Mono',monospace;font-size:11px;color:#6E6887}
+.m-tip{position:absolute;pointer-events:none;background:#17142A;border:1px solid #2A2540;border-radius:6px;padding:8px 10px;font-size:12.5px;max-width:310px;line-height:1.45;display:none;color:#EEEAF6}.m-tip span{color:#A9A3BD}
+.m-leg{display:flex;flex-wrap:wrap;gap:8px 18px;margin:14px 0 4px;font-family:'JetBrains Mono',monospace;font-size:12px;color:#CFC9E0}
+.m-leg span{display:inline-flex;align-items:center;gap:7px;cursor:pointer}.m-leg span.m-k{cursor:default;color:#8E88A6}
+.m-leg i{width:11px;height:11px;border-radius:50%;display:inline-block}.m-leg em{font-style:normal;color:#8E88A6}.m-leg span.off{opacity:.3}
+.m-card{margin-top:14px;border:1px solid #2A2540;border-left:4px solid #7C3AED;border-radius:6px;background:#17142A;padding:22px 28px;position:relative}
+.m-x{position:absolute;right:14px;top:10px;background:none;border:none;color:#A9A3BD;font-size:20px;cursor:pointer}
+.m-meta{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.1em;color:#A78BFA;text-transform:uppercase}
+.m-card blockquote{font-family:'Playfair Display',Georgia,serif;font-size:23px;font-weight:700;margin:10px 0 12px;line-height:1.32;color:#fff}
+.m-chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.m-chips span{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.05em;padding:4px 9px;border-radius:4px}
+.m-ind{background:#1D3A2E;color:#8EE0B6}.m-vox{background:#3D2613;color:#F4A76B}.m-pr{background:#2A2246;color:#CBBEF7}
+.m-det{color:#DAD5E8;font-size:14.5px;line-height:1.65}
+.m-apa{margin-top:12px;padding-top:12px;border-top:1px solid #2A2540;font-size:13.5px;color:#BDB6D2}
+.m-link{display:inline-block;margin-top:14px;font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.14em;color:#E07A2F;text-decoration:none}
+.m-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;align-items:center}.m-acts span{font-family:'JetBrains Mono',monospace;font-size:11.5px;letter-spacing:.1em;color:#A9A3BD;margin-right:2px}
+.m-acts button{font-family:'JetBrains Mono',monospace;font-size:11.5px;letter-spacing:.08em;background:#fff;color:#1A1726;border:none;border-radius:2px;padding:8px 12px;cursor:pointer}
+.pub-band{background:var(--purple);color:#fff;border-radius:12px;padding:12px 16px;margin-bottom:14px;font-size:13px}.pub-band b{font-family:Montserrat,Arial,sans-serif}
 </style>
 </head>
 <body>
@@ -107,6 +143,12 @@ mark{background:rgba(255,107,26,.18);color:var(--orange-dark);border-radius:3px;
   <div class="row" style="margin-top:14px"><button class="btn primary" id="catGo" onclick="catSave()">Guardar categorías</button><button class="btn" onclick="cerrar('mCats')">Cancelar</button></div>
 </div></div>
 
+<div class="modal hidden" id="mLiga"><div class="box" style="max-width:640px">
+  <h3>Liga para compartir el repositorio</h3>
+  <div id="ligaBody"></div>
+  <div class="row" style="margin-top:14px"><button class="btn" onclick="cerrar('mLiga')">Cerrar</button></div>
+</div></div>
+
 <div class="modal hidden" id="mPdf"><div class="box" style="max-width:860px">
   <h3>Buscar citas en un PDF</h3>
   <p class="note">El PDF se lee aquí, en tu navegador: no se sube a ningún servidor. Busca una palabra o frase, revisa las coincidencias (con la oración anterior y la siguiente) y agrega al repositorio las que sirvan.</p>
@@ -134,17 +176,27 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const escRx=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 const safe=u=>/^https:\/\//i.test(String(u||''))?u:'';
 const SIN='Sin categoría';
-const B=(()=>{ try{ return window.parent!==window&&window.parent.TrackBridge&&window.parent.TrackBridge.info()?window.parent.TrackBridge:null; }catch(e){ return null; } })();
-let GENERALES=false, SUG=[], INFO=null, CATS=[], CITAS=[], IND=[], PROY='', F={cat:'',ind:'',aut:'',anio:'',ent:'',lug:'',q:''}, editId='', PUEDE=false;
+let B=(()=>{ try{ return window.parent!==window&&window.parent.TrackBridge&&window.parent.TrackBridge.info()?window.parent.TrackBridge:null; }catch(e){ return null; } })();
+let PUB=false, PUBV='', GENERALES=false, SUG=[], INFO=null, CATS=[], CITAS=[], IND=[], PROY='', F={cat:'',ind:'',aut:'',anio:'',ent:'',lug:'',proy:'',q:''}, editId='', PUEDE=false;
 
 function fuera(){ $('app').innerHTML='<h2>Repositorio bibliográfico</h2><p class="msg err">Esta herramienta se abre desde la Caja de herramientas de Sintropía Track, dentro de un proyecto.</p>'; }
+const API_URL='https://script.google.com/macros/s/AKfycbyTpKk8Apjp13v8ZKZikc80FbgmIyOwli_P83QYon1I5Y8yEnRERHXeFyrDJ9tvH1hRiw/exec';
+async function cargarPublico(r,k){ // liga para compartir: solo lectura, sin cuenta
+  PUB=true;
+  const aviso=(m,err)=>{ const t=document.createElement('div'); t.className='msg '+(err?'err':'ok'); t.style.cssText='position:fixed;right:16px;bottom:16px;z-index:99;max-width:360px'; t.textContent=m; document.body.appendChild(t); setTimeout(()=>t.remove(),3000); };
+  B={info:()=>INFO,toast:aviso,inReport:()=>false,api:()=>Promise.reject(new Error('Solo lectura')),confirm:async()=>false};
+  try{ const res=await fetch(API_URL,{method:'POST',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'repo_public',r,k})}); const j=await res.json();
+    if(!j.ok){ $('app').innerHTML=`<h2>Repositorio bibliográfico</h2>${j.proyecto?`<div class="note">${esc(j.proyecto)}</div>`:''}<p class="msg err">${esc(j.message||'No se pudo abrir el repositorio.')}</p>`; return; }
+    INFO={name:j.proyecto}; PUBV=j.vence; PUEDE=false; aplicar({cats:j.cats,citas:j.citas,proyecto:j.proyecto}); if(VISTA!=='lista'&&VISTA!=='mapa') VISTA='mapa'; pintar(); }
+  catch(e){ $('app').innerHTML='<p class="msg err">No se pudo conectar. Revisa tu conexión e intenta de nuevo.</p>'; }
+}
 async function cargar(){
-  if(!B) return fuera();
+  if(!B){ const q=new URLSearchParams(location.search); if(q.get('r')&&q.get('k')) return cargarPublico(q.get('r'),q.get('k')); return fuera(); }
   INFO=B.info();
   try{ const r=await B.api('repoList'); aplicar(r); PUEDE=!!r.puede; pintar(); }
   catch(e){ $('app').innerHTML='<p class="msg err">'+esc(e.message||'No se pudo abrir el repositorio.')+'</p>'; }
 }
-function aplicar(r){ if(r.generales!==undefined) GENERALES=!!r.generales; if(r.cats) CATS=r.cats; if(r.citas) CITAS=r.citas; if(r.indicadores) IND=r.indicadores; if(r.proyecto) PROY=r.proyecto; $('indList').innerHTML=IND.map(n=>`<option value="${esc(n)}">`).join(''); }
+function aplicar(r){ if(r.liga!==undefined) LIGA=r.liga; if(r.proyecto) PROY=r.proyecto; if(r.generales!==undefined) GENERALES=!!r.generales; if(r.cats) CATS=r.cats; if(r.citas){ CITAS=r.citas; CITAS.forEach(c=>{ c._proy=c.proyecto||PROY||(INFO&&INFO.name)||''; }); } if(r.indicadores) IND=r.indicadores; if(r.proyecto) PROY=r.proyecto; $('indList').innerHTML=IND.map(n=>`<option value="${esc(n)}">`).join(''); }
 function catsVisibles(){ const n=CATS.map(c=>c.nombre); if(CITAS.some(c=>c.categoria===SIN)) n.push(SIN); return n; }
 function pasa(c,omit){
   if(omit!=='cat'&&F.cat&&c.categoria!==F.cat) return false;
@@ -153,6 +205,7 @@ function pasa(c,omit){
   if(omit!=='anio'&&F.anio&&c.anio!==F.anio) return false;
   if(omit!=='ent'&&F.ent&&c.entrevista!==F.ent) return false;
   if(omit!=='lug'&&F.lug&&c.lugar!==F.lug) return false;
+  if(omit!=='proy'&&F.proy&&c._proy!==F.proy) return false;
   if(F.q){ const t=(c.cita+' '+c.autor+' '+c.publicacion+' '+c.indicador+' '+c.comentarios+' '+c.poblacion+' '+(c.entrevista||'')+' '+(c.lugar||'')).toLowerCase(); if(!F.q.toLowerCase().split(/\s+/).every(w=>t.includes(w))) return false; }
   return true;
 }
@@ -170,8 +223,9 @@ function pintar(){
   const cuenta=n=>CITAS.filter(c=>c.categoria===n&&pasa(c,'cat')).length;
   const hl=t=>{ let h=esc(t); if(F.q) F.q.split(/\s+/).filter(w=>w.length>2).forEach(w=>{ h=h.replace(new RegExp('('+escRx(esc(w))+')','gi'),'<mark>$1</mark>'); }); return h; };
   $('app').innerHTML=`
+  ${PUB?`<div class="pub-band"><b>Sintropía Social</b> · Consulta de solo lectura${PUBV?' · liga vigente hasta el '+esc(new Date(PUBV).toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'})):''}</div>`:''}
   <div class="row"><div><h2 style="margin:0">Repositorio bibliográfico</h2><div class="note">${esc(INFO.name)} · ${CITAS.length} ${CITAS.length===1?'cita':'citas'} en ${CATS.length} ${CATS.length===1?'categoría':'categorías'}</div></div><span class="sp"></span>
-    ${PUEDE?`<button class="btn primary" onclick="abrirCita()">Agregar cita</button><button class="btn" onclick="abrirPdf()">Buscar citas en un PDF</button><button class="btn" onclick="abrirCats()">Editar categorías</button>`:''}
+    ${PUEDE?`<button class="btn primary" onclick="abrirCita()">Agregar cita</button><button class="btn" onclick="abrirPdf()">Buscar citas en un PDF</button><button class="btn" onclick="abrirCats()">Editar categorías</button><button class="btn" onclick="abrirLiga()">${LIGA?'Liga para compartir ✓':'Crear liga para compartir'}</button>`:''}
     <button class="btn" onclick="descargar()" ${lista.length?'':'disabled'}>Descargar PDF</button>${PUEDE?`<button class="btn orange" onclick="aReporte()">${B.inReport('repo','repo')?'Actualizar en el reporte':'Agregar al reporte final'}</button>`:''}</div>
   ${PUEDE&&GENERALES?`<div class="msg aviso"><b>Estas categorías son generales.</b> Ajústalas a este proyecto: cámbiales el nombre, quita las que no sirvan o pide que se sugieran con base en los ejes, la planeación y los indicadores del proyecto. <span class="row" style="margin-top:8px;display:flex"><button class="btn sm primary" onclick="abrirCats(true)">Sugerir categorías de este proyecto</button><button class="btn sm" onclick="abrirCats()">Editar categorías</button></span></div>`:''}
   <div class="cats"><button class="cat ${F.cat?'':'on'}" onclick="F.cat='';pintar()">Todas<span class="n">${CITAS.filter(c=>pasa(c,'cat')).length}</span></button>${vis.map(n=>`<button class="cat ${F.cat===n?'on':''}" onclick="F.cat=${esc(JSON.stringify(n))};pintar()">${esc(n)}<span class="n">${cuenta(n)}</span></button>`).join('')}${PUEDE?'<button class="cat cat-ed" onclick="abrirCats()" title="Cambiar, quitar o agregar categorías">✎ Editar</button>':''}</div>
@@ -179,18 +233,111 @@ function pintar(){
     <div><label>Buscar</label><input type="search" id="q" value="${esc(F.q)}" placeholder="Palabras de la cita, autoría…"></div>
     ${sel('fI','indicador','ind','Indicador')}${sel('fE','entrevista','ent','Entrevista')}${sel('fL','lugar','lug','Lugar')}
   </div>
-  <div class="grid4" style="margin-top:4px">${sel('fA','autor','aut','Autoría')}${sel('fY','anio','anio','Año','num')}</div>
-  ${(F.cat||F.ind||F.aut||F.anio||F.ent||F.lug||F.q)?`<div class="row" style="margin-top:8px"><span class="note">${lista.length} de ${CITAS.length}</span><button class="btn sm" onclick="F={cat:'',ind:'',aut:'',anio:'',ent:'',lug:'',q:''};pintar()">Limpiar filtros</button></div>`:''}
-  <div id="lista">${lista.length?lista.map(c=>`<div class="cita"><div class="row"><span class="chip ${c.categoria===SIN?'or':''}">${esc(c.categoria)}</span>${c.indicador?`<span class="chip ok">Indicador: ${esc(c.indicador)}</span>`:''}${c.origen==='voces'?'<span class="chip or">Voces</span>':''}</div>
+  <div class="grid4" style="margin-top:4px">${sel('fA','autor','aut','Autoría')}${sel('fY','anio','anio','Año','num')}${new Set(CITAS.map(c=>c._proy)).size>1?sel('fP','_proy','proy','Proyecto'):''}<div style="align-self:end"><label>Ver como</label><div class="vsw"><button class="${VISTA==='lista'?'on':''}" onclick="setVista('lista')">Lista</button><button class="${VISTA==='mapa'?'on':''}" onclick="setVista('mapa')">Mapa</button></div></div></div>
+  ${(F.cat||F.ind||F.aut||F.anio||F.ent||F.lug||F.proy||F.q)?`<div class="row" style="margin-top:8px"><span class="note">${lista.length} de ${CITAS.length}</span><button class="btn sm" onclick="F={cat:'',ind:'',aut:'',anio:'',ent:'',lug:'',proy:'',q:''};pintar()">Limpiar filtros</button></div>`:''}
+  ${VISTA==='mapa'?mapaHtml():''}<div id="lista" class="${VISTA==='mapa'?'hidden':''}">${lista.length?lista.map(c=>`<div class="cita"><div class="row"><span class="chip ${c.categoria===SIN?'or':''}">${esc(c.categoria)}</span>${c.indicador?`<span class="chip ok">Indicador: ${esc(c.indicador)}</span>`:''}${c.origen==='voces'?'<span class="chip or">Voces</span>':''}</div>
      <q style="margin-top:6px">${hl(c.cita)}</q>
      ${c.entrevista||c.lugar||c.dia?`<div class="meta"><b>${esc(c.entrevista||'')}</b>${esc([c.lugar,c.proyecto,c.dia,c.hora?c.hora+' h':'',c.origen==='voces'&&c.pagina?'minuto '+c.pagina:''].filter(Boolean).map(x=>' · '+x).join(''))}</div>`:''}
      <div class="meta">${esc([c.autor,c.anio,c.publicacion,c.pagina&&c.origen!=='voces'?'p. '+c.pagina:'',c.poblacion?'Población: '+c.poblacion:''].filter(Boolean).join(' · '))}</div>
      ${c.comentarios?`<div class="meta">${esc(c.comentarios)}</div>`:''}
      ${c.apa?`<div class="apa">${esc(c.apa)}</div>`:''}
-     <div class="acts">${c.apa?`<button class="btn sm" onclick="copiar(${esc(JSON.stringify(c.apa))},this)">Copiar APA</button>`:''}<button class="btn sm" onclick="copiar(${esc(JSON.stringify('“'+c.cita+'” ('+(c.origen==='voces'?[c.entrevista,c.lugar,c.dia]:[c.autor,c.anio,c.pagina?'p. '+c.pagina:'']).filter(Boolean).join(', ')+')'))},this)">Copiar cita</button>${safe(c.link)?`<a class="btn sm" href="${esc(c.link)}" target="_blank" rel="noopener">Fuente</a>`:''}${PUEDE?`<button class="btn sm" onclick="abrirCita('${c.id}')">Editar</button><button class="btn sm danger" onclick="quitar('${c.id}')">Quitar</button>`:''}</div></div>`).join('')
+     <div class="acts">${c.apa?`<button class="btn sm" onclick="copiar(${esc(JSON.stringify(c.apa))},this)">Copiar APA</button>`:''}<button class="btn sm" onclick="copiar(${esc(JSON.stringify(citaCorta(c)))},this)">Copiar cita</button>${safe(c.link)?`<a class="btn sm" href="${esc(c.link)}" target="_blank" rel="noopener">Fuente</a>`:''}${PUEDE?`<button class="btn sm" onclick="abrirCita('${c.id}')">Editar</button><button class="btn sm danger" onclick="quitar('${c.id}')">Quitar</button>`:''}</div></div>`).join('')
     :`<p class="empty">${CITAS.length?'Ninguna cita coincide con los filtros.':(PUEDE?'Aún no hay citas. Agrega la primera o búscalas en un PDF.':'Aún no hay citas en este repositorio.')}</p>`}</div>`;
+  if(VISTA==='mapa'){ mConstruir(); const c=MSEL&&CITAS.find(x=>x.id===MSEL); if(c) mDetalle(c); }
   const q=$('q'); q.oninput=()=>{ clearTimeout(q._t); q._t=setTimeout(()=>{ F.q=q.value.trim(); const pos=q.selectionStart; pintar(); const n=$('q'); n.focus(); try{ n.setSelectionRange(pos,pos); }catch(e){} },250); };
 }
+/* ---- Vista de mapa (cada cita unida a su categoría, indicador, entrevista o proyecto) ---- */
+let VISTA=(()=>{ try{ return localStorage.getItem('repo_vista')||'lista'; }catch(e){ return 'lista'; } })(), GRUPO='cat', MOFF=new Set(), MSEL=null, MT={x:0,y:0,k:1}, MH=[], MN=[];
+const MPAL=['#7B6FE0','#C9659A','#4F9FD6','#D4A43A','#4FAE7E','#D3606B','#D9763A','#9B87F5','#5DB3A3','#B57BE8','#E08F5B','#6C9BD2'];
+const SINENT='Fuentes bibliográficas', SININD='Sin indicador';
+function proyDe(c){ return c.proyecto||PROY||INFO.name; }
+function mLlave(c){ return GRUPO==='cat'?c.categoria:GRUPO==='ind'?(c.indicador||SININD):GRUPO==='ent'?(c.entrevista||SINENT):proyDe(c); }
+function mGrupos(){
+  let ns;
+  if(GRUPO==='cat'){ ns=catsVisibles(); }
+  else ns=[...new Set(CITAS.map(mLlave))].sort((a,b)=>(a===SINENT||a===SININD)-(b===SINENT||b===SININD)||a.localeCompare(b,'es'));
+  return ns.map((n,i)=>({n,col:MPAL[i%MPAL.length]}));
+}
+function setVista(v){ VISTA=v; try{ localStorage.setItem('repo_vista',v); }catch(e){} pintar(); }
+function mapaHtml(){
+  return `<div class="mapa"><div class="m-top"><div><div class="m-tag">MAPA DE CITAS</div><div class="m-sub">Cada punto es una cita. Los filtros de arriba encienden las que coinciden.</div></div>
+    <div class="m-seg">${[['cat','CATEGORÍA'],['ind','INDICADOR'],['ent','ENTREVISTA'],['proy','PROYECTO']].map(g=>`<button class="${GRUPO===g[0]?'on':''}" onclick="mGrupo('${g[0]}')">${g[1]}</button>`).join('')}</div></div>
+    <div class="m-stage" id="mStage"><svg id="mSvg"><g id="mVp"><g id="mL"></g><g id="mN"></g></g></svg>
+      <div class="m-zoom"><button onclick="mZoom(1.2)" title="Acercar">+</button><button onclick="mZoom(1/1.2)" title="Alejar">−</button><button onclick="MT={x:0,y:0,k:1};mAplT()" title="Centrar">⤢</button></div>
+      <div class="m-hint">arrastra · acerca con la rueda · clic en un punto</div><div class="m-tip" id="mTip"></div></div>
+    <div class="m-leg" id="mLeg"></div><div id="mDet"></div></div>`;
+}
+function mGrupo(g){ GRUPO=g; MOFF.clear(); MSEL=null; MT={x:0,y:0,k:1}; pintar(); }
+function mConstruir(){
+  const st=$('mStage'); if(!st) return; const W=st.clientWidth||900, H=st.clientHeight||560;
+  let sd=11; const rnd=()=>(sd=(sd*9301+49297)%233280)/233280;
+  MH=mGrupos().map((g,i,a)=>{ const n=CITAS.filter(c=>mLlave(c)===g.n).length, an=i/a.length*Math.PI*2-Math.PI/2;
+    return {n:g.n,col:g.col,cnt:n,x:W/2+Math.cos(an)*W*.3,y:H/2+Math.sin(an)*H*.28,r:14+Math.sqrt(n)*3.2,hijos:[]}; });
+  const por=Object.fromEntries(MH.map(h=>[h.n,h])); MN=[];
+  CITAS.forEach(c=>{ const h=por[mLlave(c)]; if(!h) return; const nd={c,h,r:4.5+rnd()*4,j:rnd()}; h.hijos.push(nd); MN.push(nd); });
+  MH.forEach((h,k)=>{ let R=h.r+34,i=0; h.an=[]; while(i<h.hijos.length){ const cap=Math.max(6,Math.floor(2*Math.PI*R/18)); h.an.push({R,t:h.hijos.slice(i,i+cap)}); i+=cap; R+=22; } h.L=h.an.length?h.an[h.an.length-1].R:h.r; h.g=k*.7; });
+  for(let it=0;it<500;it++){ for(let i=0;i<MH.length;i++) for(let j=i+1;j<MH.length;j++){ const a=MH[i],b=MH[j]; let dx=b.x-a.x,dy=b.y-a.y,d=Math.sqrt(dx*dx+dy*dy)||1, min=a.L+b.L+(Math.abs(dy)>Math.abs(dx)?80:110);
+      if(d<min){ const p=(min-d)/4; dx/=d; dy/=d; a.x-=dx*p; a.y-=dy*p; b.x+=dx*p; b.y+=dy*p; } }
+    MH.forEach(h=>{ h.x+=(W/2-h.x)*.004; h.y+=(H/2-h.y)*.008; h.x=Math.max(h.L+20,Math.min(W-h.L-20,h.x)); h.y=Math.max(h.L+28,Math.min(H-h.L-12,h.y)); }); }
+  // si no caben, se aleja la vista para que se vea todo
+  const xs=MH.flatMap(h=>[h.x-h.L,h.x+h.L]), ys=MH.flatMap(h=>[h.y-h.L-24,h.y+h.L]);
+  if(xs.length){ const bw=Math.max(...xs)-Math.min(...xs)+40, bh=Math.max(...ys)-Math.min(...ys)+40, k=Math.min(1,W/bw,H/bh); if(k<1&&MT.k===1&&!MT.x&&!MT.y){ MT={k,x:(W-W*k)/2,y:(H-H*k)/2}; } }
+  MH.forEach(h=>h.an.forEach((a,ri)=>a.t.forEach((n,i)=>{ const ang=h.g+ri*.25+i/a.t.length*Math.PI*2, rr=a.R+(n.j-.5)*12; n.x=h.x+Math.cos(ang)*rr; n.y=h.y+Math.sin(ang)*rr; })));
+  mDibujar(); mEventos();
+}
+function mEl(t,a){ const e=document.createElementNS('http://www.w3.org/2000/svg',t); for(const k in a) e.setAttribute(k,a[k]); return e; }
+function mDibujar(){
+  const L=$('mL'),N=$('mN'); if(!L) return; L.innerHTML=''; N.innerHTML='';
+  MN.forEach(n=>{ if(MOFF.has(n.h.n)) return; const ok=pasa(n.c); L.appendChild(mEl('line',{x1:n.h.x,y1:n.h.y,x2:n.x,y2:n.y,stroke:'#6E6887','stroke-opacity':ok?.55:.07,'stroke-width':1})); });
+  MN.forEach(n=>{ if(MOFF.has(n.h.n)) return; const ok=pasa(n.c), s=MSEL===n.c.id;
+    const c=mEl('circle',{cx:n.x,cy:n.y,r:s?n.r+3:n.r,fill:n.c.origen==='voces'?'#7C3AED':'#9B7BFF',stroke:s?'#fff':'none','stroke-width':s?2.5:0,class:'m-leaf'+(ok?'':' m-dim')});
+    c.onmouseenter=c.onmousemove=e=>mTip(e,n); c.onmouseleave=()=>$('mTip').style.display='none';
+    c.onclick=e=>{ e.stopPropagation(); MSEL=n.c.id; mDibujar(); mDetalle(n.c); }; N.appendChild(c); });
+  MH.forEach(h=>{ if(MOFF.has(h.n)) return; N.appendChild(mEl('circle',{cx:h.x,cy:h.y,r:h.r,fill:h.col})); });
+  MH.forEach(h=>{ if(MOFF.has(h.n)) return; const t=mEl('text',{x:h.x,y:h.y-h.r-9,'text-anchor':'middle',class:'m-lbl'}); t.textContent=(h.n.length>40?h.n.slice(0,38)+'…':h.n)+' · '+h.cnt; N.appendChild(t); });
+  $('mLeg').innerHTML=MH.map(h=>`<span class="${MOFF.has(h.n)?'off':''}" data-h="${esc(h.n)}" title="${esc(h.n)}"><i style="background:${h.col}"></i>${esc(h.n.length>48?h.n.slice(0,46)+'…':h.n)} <em>${h.cnt}</em></span>`).join('')+`<span class="m-k"><i style="background:#7C3AED"></i>Cita de Voces</span><span class="m-k"><i style="background:#9B7BFF"></i>Fuente bibliográfica</span>`;
+  document.querySelectorAll('#mLeg [data-h]').forEach(s=>s.onclick=()=>{ const n=s.dataset.h; MOFF.has(n)?MOFF.delete(n):MOFF.add(n); mDibujar(); });
+  mAplT();
+}
+function mTip(e,n){ const t=$('mTip'), r=$('mStage').getBoundingClientRect(); t.innerHTML=`<b>“${esc(n.c.cita.length>160?n.c.cita.slice(0,158)+'…':n.c.cita)}”</b><br><span>${esc([n.c.entrevista||n.c.autor,n.c.categoria].filter(Boolean).join(' · '))}</span>`; t.style.display='block'; t.style.left=Math.max(6,Math.min(r.width-320,e.clientX-r.left+14))+'px'; t.style.top=(e.clientY-r.top+14)+'px'; }
+function citaCorta(c){ return '“'+c.cita+'” ('+(c.origen==='voces'?[c.entrevista,c.lugar,c.dia]:[c.autor,c.anio,c.pagina?'p. '+c.pagina:'']).filter(Boolean).join(', ')+')'; }
+function mDetalle(c){
+  $('mDet').innerHTML=`<div class="m-card"><button class="m-x" onclick="MSEL=null;mDibujar();$('mDet').innerHTML=''" title="Cerrar">✕</button>
+    <div class="m-meta">${esc([c.dia||c.anio,c.categoria].filter(Boolean).join(' · '))}</div><blockquote>“${esc(c.cita)}”</blockquote>
+    <div class="m-chips">${c.indicador?`<span class="m-ind">INDICADOR · ${esc(c.indicador)}</span>`:''}${c.origen==='voces'?'<span class="m-vox">VOCES</span>':''}${c.proyecto?`<span class="m-pr">${esc(c.proyecto)}</span>`:''}</div>
+    <div class="m-det">${c.origen==='voces'||c.entrevista?esc([c.entrevista,c.lugar,c.hora?c.hora+' h':'',c.pagina&&c.origen==='voces'?'minuto '+c.pagina:'',c.poblacion].filter(Boolean).join(' · ')):esc([c.autor,c.anio,c.publicacion,c.pagina?'p. '+c.pagina:''].filter(Boolean).join(' · '))}</div>
+    ${c.apa?`<div class="m-apa">${esc(c.apa)}</div>`:''}
+    ${safe(c.link)?`<a class="m-link" href="${esc(c.link)}" target="_blank" rel="noopener">VER LA FUENTE ↗</a>`:''}
+    <div class="m-acts"><span>ACCIONES:</span>${c.apa?`<button onclick="copiar(${esc(JSON.stringify(c.apa))},this)">COPIAR APA</button>`:''}<button onclick="copiar(${esc(JSON.stringify(citaCorta(c)))},this)">COPIAR CITA</button>${PUEDE?`<button onclick="abrirCita('${c.id}')">EDITAR</button>`:''}</div></div>`; }
+function mAplT(){ const v=$('mVp'); if(v) v.setAttribute('transform',`translate(${MT.x},${MT.y}) scale(${MT.k})`); }
+function mZoom(f,cx,cy){ const r=$('mStage').getBoundingClientRect(); cx=cx??r.width/2; cy=cy??r.height/2; const k=Math.max(.3,Math.min(4,MT.k*f)); MT.x=cx-(cx-MT.x)*k/MT.k; MT.y=cy-(cy-MT.y)*k/MT.k; MT.k=k; mAplT(); }
+let mDrag=null;
+function mEventos(){ const s=$('mSvg'); if(!s) return;
+  s.addEventListener('wheel',e=>{ e.preventDefault(); const r=$('mStage').getBoundingClientRect(); mZoom(e.deltaY<0?1.12:1/1.12,e.clientX-r.left,e.clientY-r.top); },{passive:false});
+  s.addEventListener('mousedown',e=>{ mDrag={x:e.clientX,y:e.clientY,tx:MT.x,ty:MT.y}; }); }
+addEventListener('mousemove',e=>{ if(!mDrag) return; MT.x=mDrag.tx+e.clientX-mDrag.x; MT.y=mDrag.ty+e.clientY-mDrag.y; mAplT(); });
+addEventListener('mouseup',()=>{ mDrag=null; });
+
+/* ---- Liga para compartir el repositorio (solo lectura, con vigencia) ---- */
+let LIGA=null;
+function abrirLiga(){ pintaLiga(); $('mLiga').classList.remove('hidden'); verFrame(); }
+function pintaLiga(){
+  const L=LIGA, d=L?Math.ceil((Date.parse(L.vence)-Date.now())/864e5):0, st=!L?'':d<0?['Expirada','err']:d<14?['Vence pronto','or']:['Activa','ok'];
+  $('ligaBody').innerHTML=!L?`<p class="note">Crea una liga para que otras personas (por ejemplo, la institución o el equipo de evaluación) consulten este repositorio <b>sin cuenta y solo para leer</b>: mapa, lista, filtros y descarga en PDF. Nadie puede editar desde esa liga.</p>
+    <div class="grid2"><div><label>Vigencia de la liga</label><select id="ligaMeses"><option value="3">3 meses</option><option value="6" selected>6 meses</option><option value="12">1 año</option></select></div></div>
+    <div class="row" style="margin-top:12px"><button class="btn primary" id="ligaGo" onclick="ligaAccion('crear')">Crear liga</button></div>`
+    :`<div class="row"><b>Liga del repositorio</b><span class="chip ${st[1]}">${st[0]}</span></div>
+    <div class="note" style="margin:4px 0 8px">Vigente hasta el ${esc(new Date(L.vence).toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'}))}. Quien la abra ve el repositorio sin cuenta, solo para leer.</div>
+    <div class="row"><input type="text" readonly value="${esc(L.liga)}" onclick="this.select()" style="flex:1"><button class="btn" onclick="copiar(${esc(JSON.stringify(L.liga))},this)">Copiar liga</button></div>
+    <div class="row" style="margin-top:12px"><button class="btn" onclick="ligaAccion('extender')">Extender 3 meses</button><button class="btn" onclick="ligaAccion('nueva')">Cambiar liga</button><button class="btn danger" onclick="ligaAccion('quitar')">Quitar liga</button></div>`;
+}
+async function ligaAccion(a){
+  if(a==='nueva'&&!(await B.confirm('¿Cambiar la liga?','La liga actual dejará de funcionar y tendrás que compartir la nueva.','Cambiar liga'))) return;
+  if(a==='quitar'&&!(await B.confirm('¿Quitar la liga?','Quien tenga la liga ya no podrá ver el repositorio.','Quitar liga',true))) return;
+  try{ const r=await B.api('repoLiga',{accion:a,meses:a==='crear'?+$('ligaMeses').value:3}); LIGA=r.liga; pintaLiga(); pintar(); B.toast(a==='crear'?'Liga creada':a==='extender'?'Liga extendida 3 meses':a==='nueva'?'Liga nueva lista':'Liga quitada'); }
+  catch(e){ B.toast(e.message||'No se pudo guardar.',true); }
+}
+
 function copiar(t,b){ (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{ const o=b.textContent; b.textContent='Copiado'; setTimeout(()=>b.textContent=o,1300); },()=>B.toast('No se pudo copiar.',true)); }
 function cerrar(id){ $(id).classList.add('hidden'); }
 function verFrame(){ try{ window.frameElement&&window.frameElement.scrollIntoView({behavior:'smooth',block:'start'}); }catch(e){} }
