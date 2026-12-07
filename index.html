@@ -1780,7 +1780,7 @@ function renderFotos(){
         <div class="gal-card-b"><div class="gal-card-t"><b>${esc(g.inst)}</b><span class="gal-pill ${st[1]}">${st[0]}</span></div>
         <div class="herr-note">Creada ${esc(fmt(String(g.creado).slice(0,10),true))} · liga vigente hasta ${esc(fmt(String(g.vence).slice(0,10),true))}</div>
         ${E&&g.liga?galLigaBox(g):''}
-        <div class="gal-acts"><button class="btn small primary" onclick="galAbrir('${esc(g.id)}')">Abrir galería →</button>${E?`<button class="btn small" onclick="galExtender('${esc(g.id)}')">Extender 3 meses</button><button class="btn small danger-t" onclick="galQuitar('${esc(g.id)}')">Quitar galería</button>`:''}</div></div></div>`; }).join('')}</div>`);
+        <div class="gal-acts"><button class="btn small primary" onclick="galAbrir('${esc(g.id)}')">Abrir galería →</button>${E?`<button class="btn small" onclick="galRenombrar('${esc(g.id)}')">Cambiar nombre</button><button class="btn small" onclick="galExtender('${esc(g.id)}')">Extender 3 meses</button><button class="btn small danger-t" onclick="galQuitar('${esc(g.id)}')">Quitar galería</button>`:''}</div></div></div>`; }).join('')}</div>`);
 }
 function galLigaBox(g){ return `<div class="gal-liga"><input type="text" readonly value="${esc(g.liga)}" onclick="this.select()"><button class="btn small" onclick="galCopiar(this,${esc(JSON.stringify(g.liga))})">Copiar liga</button></div>`; }
 function galCopiar(b,t){ (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{ b.textContent='Copiada ✓'; setTimeout(()=>b.textContent='Copiar liga',1800); }).catch(()=>toast('Selecciona la liga y cópiala.',true)); }
@@ -1790,6 +1790,14 @@ async function galCrear(){ const inst=$('galInst').value.trim(); if(!inst){ toas
   const b=$('galCrearBtn'); b.disabled=true; b.textContent='Creando…';
   try{ const r=await api('galCreate',{slug:project.slug,inst,meses:+$('galMeses').value}); galAplicar(r); toast('Galería creada'); galAbrir(r.id); }
   catch(e){ toast(e.message||'No se pudo crear la galería.',true); b.disabled=false; b.textContent='Crear galería'; } }
+function galRenombrar(id){ const g=galLista().find(x=>x.id===id); if(!g||!galPuede()) return;
+  openModal(`<div class="modal-title">Cambiar nombre de la galería</div><div class="modal-sub">El nombre aparece en la plataforma, en la liga de la institución y en la carpeta de Drive.</div>
+    <label>Nombre</label><input type="text" id="galNomIn" maxlength="150" value="${esc(g.inst)}" onkeydown="if(event.key==='Enter') galRenombrarOk('${esc(id)}')">
+    <div class="modal-actions"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn primary" id="galNomGo" onclick="galRenombrarOk('${esc(id)}')">Guardar nombre</button></div>`);
+  setTimeout(()=>{ const i=$('galNomIn'); if(i){ i.focus(); i.select(); } },50); }
+async function galRenombrarOk(id){ const v=$('galNomIn').value.trim(); if(!v){ toast('Escribe el nombre.',true); return; }
+  const b=$('galNomGo'); b.disabled=true;
+  try{ galAplicar(await api('galUpdate',{slug:project.slug,g:id,inst:v})); closeModal(); toast('Nombre actualizado'); }catch(e){ toast(e.message||'No se pudo cambiar el nombre.',true); b.disabled=false; } }
 async function galExtender(id){ try{ galAplicar(await api('galUpdate',{slug:project.slug,g:id,extender:3})); toast('Liga extendida 3 meses'); }catch(e){ toast(e.message||'No se pudo extender.',true); } }
 async function galNuevaLiga(id){ if(!(await askConfirm('¿Cambiar la liga?','La liga actual dejará de funcionar. Tendrás que compartir la nueva con la institución.','Cambiar liga'))) return;
   try{ galAplicar(await api('galUpdate',{slug:project.slug,g:id,nuevaLiga:true})); toast('Liga nueva lista'); }catch(e){ toast(e.message||'No se pudo cambiar la liga.',true); } }
@@ -1802,7 +1810,7 @@ function galDetalle(g){
   return `<button class="btn small" onclick="galCerrar()">← Volver a las galerías</button>
   <div class="gal-head"><div><div class="herr-note" style="text-transform:uppercase;letter-spacing:.06em;font-weight:700;">Galería de la institución</div><h3 class="gal-title">${esc(g.inst)} <span class="gal-pill ${st[1]}">${st[0]}</span></h3>
     <div class="herr-note">${nf} ${nf===1?'fotografía':'fotografías'} · ${nv} ${nv===1?'video':'videos'} · liga vigente hasta ${esc(fmt(String(g.vence).slice(0,10),true))}</div></div>
-    ${E?`<div class="gal-acts"><button class="btn small" onclick="galExtender('${esc(g.id)}')">Extender 3 meses</button><button class="btn small" onclick="galNuevaLiga('${esc(g.id)}')">Cambiar liga</button>${g.carpetaUrl?`<a class="btn small" href="${esc(safeUrl(g.carpetaUrl))}" target="_blank" rel="noopener">Abrir carpeta en Drive</a>`:''}<button class="btn small danger-t" onclick="galQuitar('${esc(g.id)}')">Quitar galería</button></div>`:''}</div>
+    ${E?`<div class="gal-acts"><button class="btn small" onclick="galRenombrar('${esc(g.id)}')">Cambiar nombre</button><button class="btn small" onclick="galExtender('${esc(g.id)}')">Extender 3 meses</button><button class="btn small" onclick="galNuevaLiga('${esc(g.id)}')">Cambiar liga</button>${g.carpetaUrl?`<a class="btn small" href="${esc(safeUrl(g.carpetaUrl))}" target="_blank" rel="noopener">Abrir carpeta en Drive</a>`:''}<button class="btn small danger-t" onclick="galQuitar('${esc(g.id)}')">Quitar galería</button></div>`:''}</div>
   ${E&&g.liga?`<div style="margin:10px 0 4px;"><label>Liga para la institución (sin cuenta, solo ver y descargar)</label>${galLigaBox(g)}</div>`:''}
   ${E?`<div class="card tint gal-add"><h3 style="margin:0 0 8px;font-size:14px;">Agregar fotografías y videos</h3>
     <div class="gal-drop" id="galDrop"><input type="file" id="galFiles" multiple accept="${GAL_ACEPTA}" class="hidden" onchange="galElegidos(this.files); this.value=''">
