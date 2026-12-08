@@ -65,6 +65,11 @@ mark{background:rgba(255,107,26,.18);color:var(--orange-dark);border-radius:3px;
 .vsw button{font:inherit;font-size:13px;font-weight:600;border:none;background:none;padding:7px 16px;cursor:pointer;color:var(--grey)}
 .vsw button.on{background:var(--purple);color:#fff}
 .chip.err{background:#FBEAE8;color:#8E2A22}
+.selc{display:inline-flex;align-items:center;margin:0 2px 0 0;cursor:pointer}.selc input{width:16px;height:16px;margin:0;accent-color:var(--purple)}
+.cita.elegida{background:#FAF7FF;box-shadow:inset 0 0 0 1px #D9CCFF}
+.selbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0 4px;padding:8px 12px;border-radius:10px;border:1px dashed var(--line);font-size:13px}
+.selbar.on{border-style:solid;border-color:#CDBEFB;background:#F2ECFE}
+.alc{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin:8px 0 0;font-weight:400;cursor:pointer}.alc input{width:auto;margin-top:3px}.alc .note{display:block}.alc.dis{opacity:.5;cursor:default}
 /* mapa: bloque oscuro dentro de la página clara */
 .mapa{margin-top:14px;background:#0F0D1A;border-radius:14px;padding:18px 18px 20px;color:#EEEAF6;font-family:'Open Sans',Arial,sans-serif}
 .m-top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:12px}
@@ -78,6 +83,7 @@ mark{background:rgba(255,107,26,.18);color:var(--orange-dark);border-radius:3px;
 .m-lbl{font-family:'Open Sans',Arial,sans-serif;font-weight:600;font-size:12.5px;fill:#EEEAF6;pointer-events:none;paint-order:stroke;stroke:#0B0915;stroke-width:5px;stroke-linejoin:round}
 .m-leaf{cursor:pointer;transition:opacity .25s,stroke-width .15s;stroke:#fff;stroke-width:0}.m-leaf:hover{stroke-width:1.6}.m-dim{opacity:.08}
 .m-hub{cursor:move;transition:filter .15s}.m-hub:hover{filter:brightness(1.12)}
+.m-leaf.m-el{stroke:#F4A76B;stroke-width:2.2}
 .m-ring{pointer-events:none;filter:drop-shadow(0 0 4px rgba(255,255,255,.55))}
 .m-halo{pointer-events:none;transform-box:fill-box;transform-origin:center;animation:mHalo 1.6s ease-out infinite}
 @keyframes mHalo{0%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(1.9)}}
@@ -148,6 +154,12 @@ mark{background:rgba(255,107,26,.18);color:var(--orange-dark);border-radius:3px;
   <div class="row" style="margin-top:14px"><button class="btn primary" id="catGo" onclick="catSave()">Guardar categorías</button><button class="btn" onclick="cerrar('mCats')">Cancelar</button></div>
 </div></div>
 
+<div class="modal hidden" id="mAlc"><div class="box" style="max-width:560px">
+  <h3 id="alcT">¿Qué citas incluir?</h3>
+  <div id="alcBody"></div>
+  <div class="row" style="margin-top:14px"><button class="btn primary" id="alcGo" onclick="alcOk()">Continuar</button><button class="btn" onclick="cerrar('mAlc')">Cancelar</button></div>
+</div></div>
+
 <div class="modal hidden" id="mLiga"><div class="box" style="max-width:640px">
   <h3>Liga para compartir el repositorio</h3>
   <div id="ligaBody"></div>
@@ -182,7 +194,7 @@ const escRx=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 const safe=u=>/^https:\/\//i.test(String(u||''))?u:'';
 const SIN='Sin categoría';
 let B=(()=>{ try{ return window.parent!==window&&window.parent.TrackBridge&&window.parent.TrackBridge.info()?window.parent.TrackBridge:null; }catch(e){ return null; } })();
-let PUB=false, PUBV='', GENERALES=false, SUG=[], INFO=null, CATS=[], CITAS=[], IND=[], PROY='', F={cat:'',ind:'',aut:'',anio:'',ent:'',lug:'',proy:'',q:''}, editId='', PUEDE=false;
+let SELC=new Set(), ALC={modo:'',para:''}, PUB=false, PUBV='', GENERALES=false, SUG=[], INFO=null, CATS=[], CITAS=[], IND=[], PROY='', F={cat:'',ind:'',aut:'',anio:'',ent:'',lug:'',proy:'',q:''}, editId='', PUEDE=false;
 
 function fuera(){ $('app').innerHTML='<h2>Repositorio bibliográfico</h2><p class="msg err">Esta herramienta se abre desde la Caja de herramientas de Sintropía Track, dentro de un proyecto.</p>'; }
 const API_URL='https://script.google.com/macros/s/AKfycbyTpKk8Apjp13v8ZKZikc80FbgmIyOwli_P83QYon1I5Y8yEnRERHXeFyrDJ9tvH1hRiw/exec';
@@ -231,7 +243,7 @@ function pintar(){
   ${PUB?`<div class="pub-band"><b>Sintropía Social</b> · Consulta de solo lectura${PUBV?' · liga vigente hasta el '+esc(new Date(PUBV).toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'})):''}</div>`:''}
   <div class="row"><div><h2 style="margin:0">Repositorio bibliográfico</h2><div class="note">${esc(INFO.name)} · ${CITAS.length} ${CITAS.length===1?'cita':'citas'} en ${CATS.length} ${CATS.length===1?'categoría':'categorías'}</div></div><span class="sp"></span>
     ${PUEDE?`<button class="btn primary" onclick="abrirCita()">Agregar cita</button><button class="btn" onclick="abrirPdf()">Buscar citas en un PDF</button><button class="btn" onclick="abrirCats()">Editar categorías</button><button class="btn" onclick="abrirLiga()">${LIGA?'Liga para compartir ✓':'Crear liga para compartir'}</button>`:''}
-    <button class="btn" onclick="descargar()" ${lista.length?'':'disabled'}>Descargar PDF</button>${PUEDE?`<button class="btn orange" onclick="aReporte()">${B.inReport('repo','repo')?'Actualizar en el reporte':'Agregar al reporte final'}</button>`:''}</div>
+    <button class="btn" onclick="pedirAlcance('pdf')" ${CITAS.length?'':'disabled'}>Descargar PDF</button>${PUEDE?`<button class="btn orange" onclick="aReporte()">${B.inReport('repo','repo')?'Actualizar en el reporte':'Agregar al reporte final'}</button>`:''}</div>
   ${PUEDE&&GENERALES?`<div class="msg aviso"><b>Estas categorías son generales.</b> Ajústalas a este proyecto: cámbiales el nombre, quita las que no sirvan o pide que se sugieran con base en los ejes, la planeación y los indicadores del proyecto. <span class="row" style="margin-top:8px;display:flex"><button class="btn sm primary" onclick="abrirCats(true)">Sugerir categorías de este proyecto</button><button class="btn sm" onclick="abrirCats()">Editar categorías</button></span></div>`:''}
   <div class="cats"><button class="cat ${F.cat?'':'on'}" onclick="F.cat='';pintar()">Todas<span class="n">${CITAS.filter(c=>pasa(c,'cat')).length}</span></button>${vis.map(n=>`<button class="cat ${F.cat===n?'on':''}" onclick="F.cat=${esc(JSON.stringify(n))};pintar()">${esc(n)}<span class="n">${cuenta(n)}</span></button>`).join('')}${PUEDE?'<button class="cat cat-ed" onclick="abrirCats()" title="Cambiar, quitar o agregar categorías">✎ Editar</button>':''}</div>
   <div class="grid4" style="margin-top:4px">
@@ -240,7 +252,7 @@ function pintar(){
   </div>
   <div class="grid4" style="margin-top:4px">${sel('fA','autor','aut','Autoría')}${sel('fY','anio','anio','Año','num')}${new Set(CITAS.map(c=>c._proy)).size>1?sel('fP','_proy','proy','Proyecto'):''}<div style="align-self:end"><label>Ver como</label><div class="vsw"><button class="${VISTA==='lista'?'on':''}" onclick="setVista('lista')">Lista</button><button class="${VISTA==='mapa'?'on':''}" onclick="setVista('mapa')">Mapa</button></div></div></div>
   ${(F.cat||F.ind||F.aut||F.anio||F.ent||F.lug||F.proy||F.q)?`<div class="row" style="margin-top:8px"><span class="note">${lista.length} de ${CITAS.length}</span><button class="btn sm" onclick="F={cat:'',ind:'',aut:'',anio:'',ent:'',lug:'',proy:'',q:''};pintar()">Limpiar filtros</button></div>`:''}
-  ${VISTA==='mapa'?mapaHtml():''}<div id="lista" class="${VISTA==='mapa'?'hidden':''}">${lista.length?lista.map(c=>`<div class="cita"><div class="row"><span class="chip ${c.categoria===SIN?'or':''}">${esc(c.categoria)}</span>${c.indicador?`<span class="chip ok">Indicador: ${esc(c.indicador)}</span>`:''}${c.origen==='voces'?'<span class="chip or">Voces</span>':''}</div>
+  ${VISTA==='mapa'?mapaHtml():''}${selBar(lista)}<div id="lista" class="${VISTA==='mapa'?'hidden':''}">${lista.length?lista.map(c=>`<div class="cita ${SELC.has(c.id)?'elegida':''}"><div class="row"><label class="selc" title="Elegir esta cita para descargarla o compartirla"><input type="checkbox" data-sel="${c.id}" ${SELC.has(c.id)?'checked':''} onchange="elegir('${c.id}',this.checked)"></label><span class="chip ${c.categoria===SIN?'or':''}">${esc(c.categoria)}</span>${c.indicador?`<span class="chip ok">Indicador: ${esc(c.indicador)}</span>`:''}${c.origen==='voces'?'<span class="chip or">Voces</span>':''}</div>
      <q style="margin-top:6px">${hl(c.cita)}</q>
      ${c.entrevista||c.lugar||c.dia?`<div class="meta"><b>${esc(c.entrevista||'')}</b>${esc([c.lugar,c.proyecto,c.dia,c.hora?c.hora+' h':'',c.origen==='voces'&&c.pagina?'minuto '+c.pagina:''].filter(Boolean).map(x=>' · '+x).join(''))}</div>`:''}
      <div class="meta">${esc([c.autor,c.anio,c.publicacion,c.pagina&&c.origen!=='voces'?'p. '+c.pagina:'',c.poblacion?'Población: '+c.poblacion:''].filter(Boolean).join(' · '))}</div>
@@ -298,7 +310,7 @@ function mDibujar(){
   const L=$('mL'),N=$('mN'),T=$('mT'); if(!L) return; L.innerHTML=''; N.innerHTML=''; T.innerHTML='';
   MN.forEach(n=>{ n.el=n.ln=null; if(MOFF.has(n.h.n)) return; const ok=pasa(n.c), s=MSEL===n.c.id;
     n.ln=mEl('line',{stroke:s?'#FFFFFF':'#6E6887','stroke-opacity':s?.9:ok?.5:.07,'stroke-width':s?1.6:1}); L.appendChild(n.ln);
-    n.el=mEl('circle',{r:n.r,fill:n.c.origen==='voces'?'#7C3AED':'#9B7BFF',class:'m-leaf'+(ok?'':' m-dim')+(s?' m-on':'')});
+    n.el=mEl('circle',{r:n.r,fill:n.c.origen==='voces'?'#7C3AED':'#9B7BFF',class:'m-leaf'+(ok?'':' m-dim')+(s?' m-on':'')+(SELC.has(n.c.id)?' m-el':'')});
     n.el.onmouseenter=n.el.onmousemove=e=>{ if(!mDrag) mTip(e,n); }; n.el.onmouseleave=()=>$('mTip').style.display='none';
     n.el.addEventListener('pointerdown',e=>mInicio(e,{tipo:'cita',n}));
     N.appendChild(n.el); });
@@ -339,7 +351,7 @@ function mDetalle(c){
     <div class="m-chips">${c.indicador?`<span class="m-ind">Indicador: ${esc(c.indicador)}</span>`:''}${c.origen==='voces'?'<span class="m-vox">Voces</span>':''}${c.proyecto?`<span class="m-pr">${esc(c.proyecto)}</span>`:''}</div>
     <div class="m-det">${c.origen==='voces'||c.entrevista?`<b>${esc(c.entrevista||'')}</b>`+esc([c.lugar,c.hora?c.hora+' h':'',c.pagina&&c.origen==='voces'?'minuto '+c.pagina:'',c.poblacion].filter(Boolean).map(x=>' · '+x).join('')):`<b>${esc(c.autor||'')}</b>`+esc([c.anio,c.publicacion,c.pagina?'p. '+c.pagina:''].filter(Boolean).map(x=>' · '+x).join(''))}</div>
     ${c.apa?`<div class="m-apa">${esc(c.apa)}</div>`:''}
-    <div class="m-acts">${c.apa?`<button onclick="copiar(${esc(JSON.stringify(c.apa))},this)">Copiar APA</button>`:''}<button onclick="copiar(${esc(JSON.stringify(citaCorta(c)))},this)">Copiar cita</button>${safe(c.link)?`<a href="${esc(c.link)}" target="_blank" rel="noopener">Fuente ↗</a>`:''}${PUEDE?`<button onclick="abrirCita('${c.id}')">Editar</button>`:''}</div></div>`; }
+    <div class="m-acts">${c.apa?`<button onclick="copiar(${esc(JSON.stringify(c.apa))},this)">Copiar APA</button>`:''}<button onclick="copiar(${esc(JSON.stringify(citaCorta(c)))},this)">Copiar cita</button><button class="m-elg" onclick="elegir('${c.id}',${!SELC.has(c.id)})">${SELC.has(c.id)?'✓ Elegida · quitar':'Elegir para descargar o compartir'}</button>${safe(c.link)?`<a href="${esc(c.link)}" target="_blank" rel="noopener">Fuente ↗</a>`:''}${PUEDE?`<button onclick="abrirCita('${c.id}')">Editar</button>`:''}</div></div>`; }
 function mAplT(){ const v=$('mVp'); if(v) v.setAttribute('transform',`translate(${MT.x},${MT.y}) scale(${MT.k})`); }
 /** Zoom suave hacia un punto: se fija la meta y la animación llega a ella poco a poco. */
 function mZoomHacia(k,cx,cy){ const b=MTT||MT, k2=Math.max(.3,Math.min(4,k)); MTT={k:k2,x:cx-(cx-b.x)*k2/b.k,y:cy-(cy-b.y)*k2/b.k}; mInercia=null; mAnimar(); }
@@ -378,16 +390,17 @@ function pintaLiga(){
   const L=LIGA, d=L?Math.ceil((Date.parse(L.vence)-Date.now())/864e5):0, st=!L?'':d<0?['Expirada','err']:d<14?['Vence pronto','or']:['Activa','ok'];
   $('ligaBody').innerHTML=!L?`<p class="note">Crea una liga para que otras personas (por ejemplo, la institución o el equipo de evaluación) consulten este repositorio <b>sin cuenta y solo para leer</b>: mapa, lista, filtros y descarga en PDF. Nadie puede editar desde esa liga.</p>
     <div class="grid2"><div><label>Vigencia de la liga</label><select id="ligaMeses"><option value="3">3 meses</option><option value="6" selected>6 meses</option><option value="12">1 año</option></select></div></div>
-    <div class="row" style="margin-top:12px"><button class="btn primary" id="ligaGo" onclick="ligaAccion('crear')">Crear liga</button></div>`
+    <div class="row" style="margin-top:12px"><button class="btn primary" id="ligaGo" onclick="ALC.meses=+$('ligaMeses').value; cerrar('mLiga'); pedirAlcance('liga')">Elegir citas y crear liga</button></div>`
     :`<div class="row"><b>Liga del repositorio</b><span class="chip ${st[1]}">${st[0]}</span></div>
     <div class="note" style="margin:4px 0 8px">Vigente hasta el ${esc(new Date(L.vence).toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'}))}. Quien la abra ve el repositorio sin cuenta, solo para leer.</div>
+    <div class="note" style="margin:0 0 8px"><b>Incluye:</b> ${L.ids?L.ids.filter(id=>CITAS.some(c=>c.id===id)).length+' citas elegidas':'todas las citas ('+CITAS.length+'), también las que se agreguen'} · <a href="#" id="ligaAlc" onclick="cerrar('mLiga'); pedirAlcance('alcance'); return false">Cambiar las citas incluidas</a></div>
     <div class="row"><input type="text" readonly value="${esc(L.liga)}" onclick="this.select()" style="flex:1"><button class="btn" onclick="copiar(${esc(JSON.stringify(L.liga))},this)">Copiar liga</button></div>
     <div class="row" style="margin-top:12px"><button class="btn" onclick="ligaAccion('extender')">Extender 3 meses</button><button class="btn" onclick="ligaAccion('nueva')">Cambiar liga</button><button class="btn danger" onclick="ligaAccion('quitar')">Quitar liga</button></div>`;
 }
-async function ligaAccion(a){
+async function ligaAccion(a,ids){
   if(a==='nueva'&&!(await B.confirm('¿Cambiar la liga?','La liga actual dejará de funcionar y tendrás que compartir la nueva.','Cambiar liga'))) return;
   if(a==='quitar'&&!(await B.confirm('¿Quitar la liga?','Quien tenga la liga ya no podrá ver el repositorio.','Quitar liga',true))) return;
-  try{ const r=await B.api('repoLiga',{accion:a,meses:a==='crear'?+$('ligaMeses').value:3}); LIGA=r.liga; pintaLiga(); pintar(); B.toast(a==='crear'?'Liga creada':a==='extender'?'Liga extendida 3 meses':a==='nueva'?'Liga nueva lista':'Liga quitada'); }
+  try{ const r=await B.api('repoLiga',{accion:a,meses:a==='crear'?(ALC.meses||6):3,ids:(a==='crear'||a==='alcance')?ids:undefined,alcance:ALC.modo}); LIGA=r.liga; pintar(); pintaLiga(); if(a==='crear'||a==='alcance') abrirLiga(); B.toast(a==='crear'?'Liga creada':a==='alcance'?'Citas de la liga actualizadas':a==='extender'?'Liga extendida 3 meses':a==='nueva'?'Liga nueva lista':'Liga quitada'); }
   catch(e){ B.toast(e.message||'No se pudo guardar.',true); }
 }
 
@@ -488,17 +501,40 @@ async function pAgregar(){
 }
 
 /* ---- PDF y reporte ---- */
-function descargar(){
-  const lista=filtradas(); if(!lista.length) return;
+/* ---- elegir citas para descargar o compartir ---- */
+function elegir(id,on){ on?SELC.add(id):SELC.delete(id); const b=$('selBar'); if(b) b.outerHTML=selBar(filtradas()); const i=document.querySelector(`#lista input[data-sel="${id}"]`); if(i){ i.checked=on; i.closest('.cita').classList.toggle('elegida',on); }
+  const n=MN.find(x=>x.c.id===id); if(n&&n.el) n.el.classList.toggle('m-el',on); if(VISTA==='mapa'&&MSEL===id){ const c=CITAS.find(x=>x.id===id); if(c) mDetalle(c); } }
+function selBar(lista){ const n=SELC.size, vis=lista.filter(c=>!SELC.has(c.id)).length;
+  return `<div class="selbar ${n?'on':''}" id="selBar">${n?`<b>${n} ${n===1?'cita elegida':'citas elegidas'}</b> para descargar o compartir`:'<span class="note">Marca las citas que quieras descargar o compartir, o elige todas las que ves.</span>'}
+    ${vis?`<button class="btn sm" onclick="lista_todas()">Elegir las ${vis} que se ven</button>`:''}${n?`<button class="btn sm" onclick="SELC.clear();pintar()">Quitar selección</button>`:''}</div>`; }
+function lista_todas(){ filtradas().forEach(c=>SELC.add(c.id)); pintar(); }
+const hayFiltro=()=>!!(F.cat||F.ind||F.aut||F.anio||F.ent||F.lug||F.proy||F.q);
+/** Pregunta qué citas incluir: todas, las de los filtros actuales o las elegidas. */
+function pedirAlcance(para){ ALC.para=para; const n=CITAS.length, nf=filtradas().length, ns=[...SELC].filter(id=>CITAS.some(c=>c.id===id)).length;
+  ALC.modo=ns?'sel':hayFiltro()&&nf?'fil':'todas';
+  const op=(v,t,sub,dis)=>`<label class="alc ${dis?'dis':''}"><input type="radio" name="alc" value="${v}" ${ALC.modo===v?'checked':''} ${dis?'disabled':''} onchange="ALC.modo=this.value"><span><b>${t}</b><span class="note">${sub}</span></span></label>`;
+  $('alcT').textContent=para==='pdf'?'¿Qué citas incluir en el PDF?':'¿Qué citas incluir en la liga?';
+  $('alcBody').innerHTML=op('todas','Todas las citas ('+n+')',para==='pdf'?'Todo el repositorio.':'También aparecerán las citas que se agreguen después.',false)
+    +op('fil','Las que coinciden con los filtros ('+nf+')',hayFiltro()?'Según la categoría, indicador, entrevista, búsqueda y demás filtros que tienes puestos.':'No hay filtros puestos.',!hayFiltro()||!nf)
+    +op('sel','Solo las citas elegidas ('+ns+')',ns?'Las que marcaste en la lista o en el mapa.':'Marca citas en la lista (casilla a la izquierda) o en el mapa.',!ns)
+    +(para!=='pdf'?'<p class="note" style="margin-top:8px">Con «filtros» o «elegidas», la liga muestra solo esas citas; puedes cambiarlas después sin cambiar la liga.</p>':'');
+  $('alcGo').textContent=para==='pdf'?'Descargar PDF':para==='liga'?'Crear liga':'Guardar';
+  $('mAlc').classList.remove('hidden'); verFrame(); }
+function alcLista(){ return ALC.modo==='sel'?CITAS.filter(c=>SELC.has(c.id)):ALC.modo==='fil'?filtradas():CITAS.slice(); }
+function alcOk(){ const l=alcLista(); if(!l.length){ B.toast('No hay citas en esa opción.',true); return; } cerrar('mAlc');
+  if(ALC.para==='pdf') descargar(l, ALC.modo);
+  else ligaAccion(ALC.para==='liga'?'crear':'alcance', ALC.modo==='todas'?null:l.map(c=>c.id)); }
+function descargar(lista,modo){
+  if(!lista||!lista.length) return;
   const {jsPDF}=window.jspdf, doc=new jsPDF(); const X=16,W=178; let y=20;
   const safeT=s=>String(s||'').replace(/[^\x20-\xFF–—‘’“”•…\n]/g,'?');
   const linea=(t,o)=>{ o=o||{}; doc.setFont('helvetica',o.b?'bold':(o.i?'italic':'normal')); doc.setFontSize(o.s||10); doc.setTextColor(...(o.c||[31,27,46])); doc.splitTextToSize(safeT(t),W-(o.ind||0)).forEach(l=>{ if(y>280){ doc.addPage(); y=20; } doc.text(l,X+(o.ind||0),y); y+=(o.s||10)*0.45+1; }); y+=o.after==null?1.5:o.after; };
-  linea('Repositorio bibliográfico',{b:true,s:17,c:[107,33,245],after:1}); linea(INFO.name+' · '+lista.length+' citas · '+new Date().toLocaleDateString('es-MX'),{s:9.5,c:[107,104,120],after:5});
+  linea('Repositorio bibliográfico',{b:true,s:17,c:[107,33,245],after:1}); linea(INFO.name+' · '+lista.length+(lista.length===1?' cita':' citas')+(modo==='sel'?' elegidas':modo==='fil'?' (filtradas)':'')+' · '+new Date().toLocaleDateString('es-MX'),{s:9.5,c:[107,104,120],after:5});
   catsVisibles().forEach(cat=>{ const cs=lista.filter(c=>c.categoria===cat); if(!cs.length) return;
     y+=2; linea(cat+' ('+cs.length+')',{b:true,s:12.5,after:2});
     cs.forEach(c=>{ linea('“'+c.cita+'”',{i:true,s:10,ind:3,after:0.8}); linea((c.origen==='voces'?[c.entrevista,c.lugar,c.proyecto,c.dia,c.hora?c.hora+' h':'',c.pagina?'minuto '+c.pagina:'',c.indicador?'Indicador: '+c.indicador:'']:[c.autor,c.anio,c.pagina?'p. '+c.pagina:'',c.indicador?'Indicador: '+c.indicador:'']).filter(Boolean).join(' · '),{s:8.5,c:[107,104,120],ind:3,after:0.5}); if(c.apa) linea(c.apa,{s:8.5,ind:3,after:3}); else y+=2; }); });
   const n=doc.getNumberOfPages(); for(let i=1;i<=n;i++){ doc.setPage(i); doc.setFontSize(8); doc.setTextColor(150); doc.text('Sintropía Track - Repositorio bibliográfico',X,290); doc.text(i+' / '+n,X+W,290,{align:'right'}); }
-  doc.save('repositorio_'+INFO.slug+'.pdf');
+  doc.save('repositorio_'+(INFO.slug||String(INFO.name||'citas').normalize('NFD').replace(/[^\w]+/g,'_').slice(0,40))+(modo&&modo!=='todas'?'_seleccion':'')+'.pdf');
 }
 function aReporte(){
   const lista=filtradas(), filtro=!!(F.cat||F.ind||F.aut||F.anio||F.ent||F.lug||F.q);
