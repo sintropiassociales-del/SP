@@ -2022,7 +2022,7 @@ async function terDel(id){ if(!(await askConfirm('Quitar mapa territorial','Se q
 
 /* ---- Voces (documentos exportados) ---- */
 /* Citas del repositorio bibliográfico por transcripción (se cuentan por la liga del documento o, si no la tiene, por el nombre de la entrevista). */
-let VOXC={slug:'',citas:null,t:0,cargando:false};
+let VOXC={slug:'',citas:null,t:0,cargando:false}; const VOXF={};
 async function voxCitasCargar(){
   if(VOXC.cargando) return; if(VOXC.slug===project.slug&&VOXC.citas&&Date.now()-VOXC.t<60000) return;
   VOXC.cargando=true;
@@ -2036,6 +2036,7 @@ const voxFecha=f=>f?fmt(String(f).slice(0,10),true):'';
 function renderVoxList(){
   const w=$('voxList'); if(!w) return; const h=herr(), E=canHerr();
   if(h.vox.length&&(VOXC.slug!==project.slug||!VOXC.citas)) voxCitasCargar();
+  if(!VOXF[project.slug]&&h.vox.some(v=>!v.audio&&!v.audioSin)){ VOXF[project.slug]=1; api('voxFechas',{slug:project.slug}).then(r=>{ if(r&&r.herr&&r.completadas) herrSet(r.herr); }).catch(()=>{}); }
   const tot=h.vox.reduce((a,v)=>a+(voxCitas(v)||0),0);
   w.innerHTML=h.vox.length?`<div class="vox-head"><h4 style="margin:0;">Documentos de Voces en este proyecto <span class="herr-note">(${h.vox.length}${VOXC.citas?` · ${tot} ${tot===1?'cita':'citas'} en el repositorio`:''})</span></h4><button class="btn small" onclick="voxDescargar()">Descargar lista (Excel)</button></div><div class="herr-list">${h.vox.map(v=>{ const inRep=herrInReport('vox',v.id), n=voxCitas(v); return `<div class="herr-item"><div class="ht">${esc(v.titulo)}<span class="herr-badge">${v.tipo==='sheet'?'Hoja de Google':'Documento de Google'}</span>${inRep?'<span class="herr-badge ok">En el reporte</span>':''}${n==null?'':`<span class="herr-badge ${n?'ok':''}" title="Citas de esta transcripción guardadas en el repositorio bibliográfico">${n} ${n===1?'cita':'citas'} en el repositorio</span>`}</div>
       <div class="hm">${esc(v.lengua||'')}${v.turnos?' · '+v.turnos+' turnos':''}${v.audio?' · audio subido el '+esc(voxFecha(v.audio)):''} · guardado en Drive el ${esc(voxFecha(v.fecha))}</div>
