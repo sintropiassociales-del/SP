@@ -21203,7 +21203,7 @@ function metaDe(P) {
   m.push(['Fecha', hoy()]);
   return m;
 }
-const paraExportar = P => ({ title: P.title, kind: P.kind, lang: { name: P.lang ? P.lang.name : 'Español' }, cols: P.cols.map(c => ({ key: c.key, label: c.label })), rows: P.rows.map(r => ({ t: r.t, speaker: r.speaker, text: r.text, tr: r.tr })), reviewed: P.reviewed, reviewer: P.reviewer, reviewDate: P.reviewDate, meta: metaDe(P) });
+const paraExportar = P => ({ creado: P.creado || '', title: P.title, kind: P.kind, lang: { name: P.lang ? P.lang.name : 'Español' }, cols: P.cols.map(c => ({ key: c.key, label: c.label })), rows: P.rows.map(r => ({ t: r.t, speaker: r.speaker, text: r.text, tr: r.tr })), reviewed: P.reviewed, reviewer: P.reviewer, reviewDate: P.reviewDate, meta: metaDe(P) });
 const revisionTxt = P => P.reviewed ? 'Revisión por persona hablante: realizada por ' + (P.reviewer || 'sin nombre registrado') + (P.reviewDate ? ' el ' + P.reviewDate : '') + '.' : 'Revisión por persona hablante: PENDIENTE.';
 function baja(blob, nombre) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nombre; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
 
