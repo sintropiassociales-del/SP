@@ -541,6 +541,7 @@
   .gal-lb-x{position:absolute;top:12px;right:16px;background:none;border:none;color:#fff;font-size:24px;cursor:pointer;}
   .gal-lb-n{position:absolute;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.12);border:none;color:#fff;font-size:34px;width:46px;height:64px;border-radius:10px;cursor:pointer;} .gal-lb-n.p{left:8px;} .gal-lb-n.n{right:8px;}
   .seg-arch-h{font-size:13.5px;margin:16px 0 8px;color:var(--ink,#1F1B2E);}
+  .vox-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 0 8px;}
 </style>
 </head>
 <body>
@@ -2020,12 +2021,38 @@ function terBack(){ herrUI.terSel=''; renderHerrWork(true); }
 async function terDel(id){ if(!(await askConfirm('Quitar mapa territorial','Se quitará este mapa y, si estaba en el reporte final, también de ahí.','Quitar',true))) return; await herrCall('terDel',{id},'Mapa quitado'); }
 
 /* ---- Voces (documentos exportados) ---- */
+/* Citas del repositorio bibliográfico por transcripción (se cuentan por la liga del documento o, si no la tiene, por el nombre de la entrevista). */
+let VOXC={slug:'',citas:null,t:0,cargando:false};
+async function voxCitasCargar(){
+  if(VOXC.cargando) return; if(VOXC.slug===project.slug&&VOXC.citas&&Date.now()-VOXC.t<60000) return;
+  VOXC.cargando=true;
+  try{ const r=await api('repoList',{slug:project.slug}); VOXC={slug:project.slug,citas:r.citas||[],t:Date.now(),cargando:false}; }
+  catch(e){ VOXC={slug:project.slug,citas:[],t:Date.now(),cargando:false,err:true}; }
+  renderVoxList();
+}
+function voxCitas(v){ if(!VOXC.citas||VOXC.slug!==project.slug) return null; const t=String(v.titulo||'').trim().toLowerCase();
+  return VOXC.citas.filter(c=>c.link?(!!v.url&&c.link===v.url):(c.origen==='voces'&&!!t&&String(c.entrevista||'').trim().toLowerCase()===t)).length; }
+const voxFecha=f=>f?fmt(String(f).slice(0,10),true):'';
 function renderVoxList(){
   const w=$('voxList'); if(!w) return; const h=herr(), E=canHerr();
-  w.innerHTML=h.vox.length?`<h4 style="margin:16px 0 4px;">Documentos de Voces en este proyecto</h4><div class="herr-list">${h.vox.map(v=>{ const inRep=herrInReport('vox',v.id); return `<div class="herr-item"><div class="ht">${esc(v.titulo)}<span class="herr-badge">${v.tipo==='sheet'?'Hoja de Google':'Documento de Google'}</span>${inRep?'<span class="herr-badge ok">En el reporte</span>':''}</div>
-      <div class="hm">${esc(v.lengua||'')}${v.turnos?' · '+v.turnos+' turnos':''} · ${esc(fmt(v.fecha,true))}</div>
+  if(h.vox.length&&(VOXC.slug!==project.slug||!VOXC.citas)) voxCitasCargar();
+  const tot=h.vox.reduce((a,v)=>a+(voxCitas(v)||0),0);
+  w.innerHTML=h.vox.length?`<div class="vox-head"><h4 style="margin:0;">Documentos de Voces en este proyecto <span class="herr-note">(${h.vox.length}${VOXC.citas?` · ${tot} ${tot===1?'cita':'citas'} en el repositorio`:''})</span></h4><button class="btn small" onclick="voxDescargar()">Descargar lista (Excel)</button></div><div class="herr-list">${h.vox.map(v=>{ const inRep=herrInReport('vox',v.id), n=voxCitas(v); return `<div class="herr-item"><div class="ht">${esc(v.titulo)}<span class="herr-badge">${v.tipo==='sheet'?'Hoja de Google':'Documento de Google'}</span>${inRep?'<span class="herr-badge ok">En el reporte</span>':''}${n==null?'':`<span class="herr-badge ${n?'ok':''}" title="Citas de esta transcripción guardadas en el repositorio bibliográfico">${n} ${n===1?'cita':'citas'} en el repositorio</span>`}</div>
+      <div class="hm">${esc(v.lengua||'')}${v.turnos?' · '+v.turnos+' turnos':''}${v.audio?' · audio subido el '+esc(voxFecha(v.audio)):''} · guardado en Drive el ${esc(voxFecha(v.fecha))}</div>
       <div class="ha"><a class="btn small" href="${esc(safeUrl(v.url))}" target="_blank" rel="noopener">Abrir</a>${E?`<button class="btn small" onclick="voxReport('${v.id}')">${inRep?'Actualizar en el reporte':'Agregar al reporte final'}</button><button class="remove-x" onclick="voxDel('${v.id}')">Quitar de la lista</button>`:''}</div></div>`; }).join('')}</div>`
     :'<p class="herr-note" style="margin-top:10px;">Cuando exportes una transcripción a Google Docs o Sheets, se guarda en la carpeta del proyecto (subcarpeta "Voces") y aparece aquí.</p>';
+}
+async function voxDescargar(){
+  const h=herr(); if(!h.vox.length) return;
+  if(!VOXC.citas||VOXC.slug!==project.slug){ toast('Contando las citas del repositorio…'); VOXC.t=0; await voxCitasCargar(); }
+  try{
+    const filas=h.vox.map(v=>{ const n=voxCitas(v); return [v.titulo||'',v.tipo==='sheet'?'Hoja de Google':'Documento de Google',v.lengua||'',Number(v.turnos)||0,v.audio?voxFecha(v.audio):'',voxFecha(v.fecha),n==null?'':n,v.url||'']; });
+    const cols=['Transcripción','Tipo','Lengua','Turnos','Fecha en que se subió el audio','Fecha en que se guardó en Drive','Citas en el repositorio bibliográfico','Liga del documento'];
+    const ws=XLSX.utils.aoa_to_sheet([[project.name],['Transcripciones de Voces · '+h.vox.length+' documentos · descargado el '+new Date().toLocaleDateString('es-MX')],[],cols].concat(filas));
+    ws['!cols']=[48,20,18,10,22,22,22,60].map(n=>({wch:n}));
+    filas.forEach((f,i)=>{ const ref='H'+(i+5); if(f[7]&&ws[ref]) ws[ref].l={Target:f[7]}; });
+    const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'Transcripciones'); XLSX.writeFile(wb,fileBase()+'_transcripciones.xlsx');
+  }catch(e){ console.error(e); toast('No se pudo generar el archivo Excel.',true); }
 }
 function voxReport(id){ const v=herr().vox.find(x=>x.id===id); if(!v) return; herrAddReport({tool:'vox',ref:v.id,titulo:'Transcripción: '+v.titulo,resumen:[v.lengua,v.turnos?v.turnos+' turnos':''].filter(Boolean).join(' · '),url:v.url,lineas:['Borrador automático: lo revisa una persona hablante de la lengua antes de usarse o citarse.']}); }
 async function voxDel(id){ if(!(await askConfirm('Quitar de la lista','El documento sigue en Drive; solo se quita de esta lista y del reporte.','Quitar',true))) return; await herrCall('voReg',{quitar:id},'Quitado de la lista'); }
