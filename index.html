@@ -542,6 +542,11 @@
   .gal-lb-n{position:absolute;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.12);border:none;color:#fff;font-size:34px;width:46px;height:64px;border-radius:10px;cursor:pointer;} .gal-lb-n.p{left:8px;} .gal-lb-n.n{right:8px;}
   .seg-arch-h{font-size:13.5px;margin:16px 0 8px;color:var(--ink,#1F1B2E);}
   .vox-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 0 8px;}
+  .act-fil{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:12px;} @media(max-width:800px){ .act-fil{grid-template-columns:1fr;} }
+  .act-sw{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0 4px;} .act-sw button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;color:var(--grey);} .act-sw button.on{background:var(--purple);border-color:var(--purple);color:#fff;}
+  .act-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-top:12px;}
+  .act-card{border:1px solid var(--line);border-radius:14px;background:#fff;padding:14px 16px;} .act-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;}
+  .act-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0;} .act-nums div{background:#FAF8FF;border-radius:10px;padding:8px;text-align:center;} .act-nums b{display:block;font-family:Montserrat,Arial,sans-serif;font-size:20px;color:var(--purple);} .act-nums span{font-size:11px;color:var(--grey);}
 </style>
 </head>
 <body>
@@ -622,7 +627,7 @@
       <p class="panel-desc" id="delivDesc"></p>
       <div class="report-box">
         <div style="flex:1; min-width:200px;"><div class="rtitle">Informe / reporte final</div><div class="rnote" id="reportNote"></div></div>
-        <a class="dl-btn" id="reportDlBtn" href="#" target="_blank" rel="noopener">Descargar reporte final</a>
+        <a class="dl-btn" id="reportDlBtn" href="#" target="_blank" rel="noopener" onclick="if(!this.classList.contains('disabled')) actividad('Descargó el informe final')">Descargar reporte final</a>
         <div id="reportAdminControls" class="hidden" style="display:flex; gap:8px;"></div>
       </div>
       <div id="deliverables"></div>
@@ -1024,9 +1029,10 @@ function renderHome(){
         <button class="tab ${homeTab==='proyectos'?'active':''}" onclick="setHomeTab('proyectos')">Proyectos</button>
         <button class="tab ${homeTab==='sugerencias'?'active':''}" onclick="setHomeTab('sugerencias')">Sugerencias${session.openTickets?`<span class="count">${session.openTickets}</span>`:''}</button>
         <button class="tab ${homeTab==='correos'?'active':''}" onclick="setHomeTab('correos')">Correos</button>
+        <button class="tab ${homeTab==='actividad'?'active':''}" onclick="setHomeTab('actividad')">Actividad</button>
       </nav>
       <div id="homeBody"></div>`;
-    if(homeTab==='proyectos') renderSuperProjects(); else if(homeTab==='correos') renderCorreos(); else renderTickets();
+    if(homeTab==='proyectos') renderSuperProjects(); else if(homeTab==='correos') renderCorreos(); else if(homeTab==='actividad') renderActividad(); else renderTickets();
   } else {
     let html=`<div class="proj-head"><div><h1 style="font-size:24px;margin:0;">Mis proyectos</h1><div class="accent-rule"><i></i><i></i><i></i></div></div></div>`;
     if(!session.projects.length){
@@ -1042,7 +1048,7 @@ function renderHome(){
     h.innerHTML=html;
   }
 }
-function setHomeTab(t){ if(homeTab==='correos'&&typeof mlGuardaTexto==='function') mlGuardaTexto(); homeTab=t; if(t==='correos'&&ML) ML.info=null; renderHome(); }
+function setHomeTab(t){ if(t==='actividad') ACT.data=null; if(homeTab==='correos'&&typeof mlGuardaTexto==='function') mlGuardaTexto(); homeTab=t; if(t==='correos'&&ML) ML.info=null; renderHome(); }
 
 /* ---- super: correos a las personas registradas ---- */
 let ML={slug:'',to:[],cc:[],bcc:[],files:[],info:null,separado:false,showCc:false,asunto:''};
@@ -1350,6 +1356,49 @@ const findD=id=>project.data.deliverables.find(x=>x.id===id);
 const findA=(did,aid)=>{ const d=findD(did); return d&&d.activities.find(a=>a.id===aid); };
 const findT=id=>project.data.tools.find(x=>x.id===id);
 
+/* =========================================================
+   ACTIVIDAD — quién revisa qué y cuándo (lo consulta el Admin general)
+========================================================= */
+const ACT_TABS={sa:'Sintro Activities',entregables:'Entregables',bitacora:'Bitácora de sesiones',caja:'Caja de herramientas',fotos:'Fotografías y videos',planeacion:'Planeación estratégica',evaluacion:'Evaluación de competencias',indicadores:'Indicadores'};
+function actividad(que,detalle){ try{ if(!project||role==='super') return; api('actRegistrar',{slug:project.slug,que,detalle:detalle||''},true,20000).catch(()=>{}); }catch(e){} }
+let ACT={dias:30,slug:'',rol:'',correo:'',data:null,cargando:false,vista:'personas'};
+const ROL_TXT={admin:'Admin de proyecto',coordinacion:'Coordinación',seguimiento:'Responsable de seguimiento',herramientas:'Equipo de herramientas'};
+async function actCargar(){
+  ACT.cargando=true; renderActividad();
+  try{ ACT.data=await api('actVer',{dias:ACT.dias,slug:ACT.slug,rol:ACT.rol,correo:ACT.correo}); ACT.err=''; }
+  catch(e){ ACT.data=null; ACT.err=e&&e.error==='bad_request'?'Publica Herramientas.gs como nueva versión para ver la actividad.':((e&&e.message)||'No se pudo cargar la actividad.'); }
+  ACT.cargando=false; renderActividad();
+}
+function actFecha(f){ const d=new Date(f); return isNaN(d)?'':d.toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'})+' · '+d.toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'}); }
+function actHace(f){ const m=Math.round((Date.now()-Date.parse(f))/60000); return m<1?'hace un momento':m<60?'hace '+m+' min':m<1440?'hace '+Math.round(m/60)+' h':'hace '+Math.round(m/1440)+' días'; }
+function renderActividad(){
+  const b=$('homeBody'); if(!b) return;
+  if(!ACT.data&&!ACT.cargando&&!ACT.err){ actCargar(); return; }
+  const D=ACT.data, projs=session.projects||[];
+  const sel=(id,v,opts,on)=>`<select id="${id}" onchange="${on}">${opts.map(o=>`<option value="${esc(o[0])}" ${String(v)===String(o[0])?'selected':''}>${esc(o[1])}</option>`).join('')}</select>`;
+  const personas=D?D.resumen:[], ev=D?D.eventos:[];
+  b.innerHTML=`<div class="card tint"><h3 style="margin:0 0 6px;font-size:15px;color:var(--purple);">Actividad de las personas en los proyectos</h3>
+    <p style="margin:0 0 12px;font-size:13px;color:var(--grey);">Quién entró, qué pestañas y herramientas revisó, qué abrió y qué descargó. No incluye al Admin general. Una misma acción repetida en 10 minutos se cuenta una vez.</p>
+    <div class="act-fil"><div><label>Proyecto</label>${sel('actP',ACT.slug,[['','Todos los proyectos']].concat(projs.map(p=>[p.slug,p.name])),"ACT.slug=this.value;actCargar()")}</div>
+      <div><label>Rol</label>${sel('actR',ACT.rol,[['','Todos los roles']].concat(Object.entries(ROL_TXT)),"ACT.rol=this.value;actCargar()")}</div>
+      <div><label>Periodo</label>${sel('actD',ACT.dias,[[7,'Últimos 7 días'],[30,'Últimos 30 días'],[90,'Últimos 90 días'],[365,'Último año']],"ACT.dias=+this.value;actCargar()")}</div>
+      <div style="align-self:end;display:flex;gap:6px;"><button class="btn small" onclick="actCargar()">Actualizar</button>${D&&ev.length?'<button class="btn small" onclick="actExcel()">Descargar Excel</button>':''}</div></div></div>
+  ${ACT.err?`<div class="gal-msg err" style="margin-top:12px;">${esc(ACT.err)}</div>`:''}
+  ${ACT.cargando&&!D?'<p class="empty" style="margin-top:14px;">Cargando actividad…</p>':!D?'':!ev.length?'<p class="empty" style="margin-top:14px;">No hay actividad registrada en este periodo.</p>':`
+  <div class="act-sw"><button class="${ACT.vista==='personas'?'on':''}" onclick="ACT.vista='personas';renderActividad()">Por persona (${personas.length})</button><button class="${ACT.vista==='eventos'?'on':''}" onclick="ACT.vista='eventos';renderActividad()">Historial (${D.total})</button>${ACT.correo?`<button onclick="ACT.correo='';actCargar()">✕ Quitar filtro de persona</button>`:''}</div>
+  ${ACT.vista==='personas'?`<div class="act-cards">${personas.map(x=>`<div class="act-card"><div class="act-top"><div><b>${esc(x.nombre||x.correo)}</b><div class="herr-note">${esc(x.correo)}</div></div><span class="role-chip ${esc(x.rol)}">${esc(ROL_TXT[x.rol]||x.rol)}</span></div>
+      <div class="herr-note" style="margin:6px 0;">${esc(x.proyecto)}</div>
+      <div class="act-nums"><div><b>${x.acciones}</b><span>acciones</span></div><div><b>${x.diasActivos}</b><span>${x.diasActivos===1?'día':'días'} con actividad</span></div><div><b>${x.descargas}</b><span>descargas</span></div></div>
+      <div class="herr-note">Última actividad: <b>${esc(actHace(x.ultima))}</b> (${esc(actFecha(x.ultima))})</div>
+      <button class="btn small" style="margin-top:8px;" onclick="ACT.correo=${esc(JSON.stringify(x.correo))};ACT.slug=${esc(JSON.stringify(x.slug))};ACT.vista='eventos';actCargar()">Ver qué revisó →</button></div>`).join('')}</div>`
+  :`<div class="sa-scroll" style="margin-top:10px;"><table class="grid"><thead><tr><th>Fecha y hora</th><th>Persona</th><th>Rol</th><th>Proyecto</th><th>Qué hizo</th><th>Detalle</th></tr></thead><tbody>${ev.map(r=>`<tr><td style="white-space:nowrap;font-size:12px;">${esc(actFecha(r.fecha))}</td><td><b>${esc(r.nombre||r.correo)}</b><div class="herr-note">${esc(r.nombre?r.correo:'')}</div></td><td style="font-size:12px;">${esc(ROL_TXT[r.rol]||r.rol)}</td><td style="font-size:12px;">${esc(r.proyecto)}</td><td>${esc(r.que)}</td><td style="font-size:12px;">${esc(r.detalle)}</td></tr>`).join('')}</tbody></table></div>${D.total>ev.length?`<p class="herr-note">Se muestran las ${ev.length} más recientes de ${D.total}. El Excel incluye las mismas.</p>`:''}`}`}`;
+}
+function actExcel(){ const D=ACT.data; if(!D) return;
+  try{ const wb=XLSX.utils.book_new(); const hoja=(nom,cols,rows,w)=>{ const ws=XLSX.utils.aoa_to_sheet([cols].concat(rows)); ws['!cols']=w.map(n=>({wch:n})); XLSX.utils.book_append_sheet(wb,ws,nom); };
+    hoja('Por persona',['Persona','Correo','Rol','Proyecto','Acciones','Días con actividad','Descargas','Primera actividad','Última actividad'],D.resumen.map(x=>[x.nombre||'',x.correo,ROL_TXT[x.rol]||x.rol,x.proyecto,x.acciones,x.diasActivos,x.descargas,actFecha(x.primera),actFecha(x.ultima)]),[26,30,24,40,10,12,10,22,22]);
+    hoja('Historial',['Fecha y hora','Persona','Correo','Rol','Proyecto','Qué hizo','Detalle'],D.eventos.map(r=>[actFecha(r.fecha),r.nombre||'',r.correo,ROL_TXT[r.rol]||r.rol,r.proyecto,r.que,r.detalle]),[22,26,30,24,40,30,40]);
+    XLSX.writeFile(wb,'actividad_sintropia_track_'+new Date().toISOString().slice(0,10)+'.xlsx'); }catch(e){ toast('No se pudo generar el archivo Excel.',true); } }
+
 async function openProject(slug){
   if(dirty) await flushNow();
   stopProject();
@@ -1371,6 +1420,7 @@ async function openProject(slug){
   editModeOn=false; openBlocks={}; openGanttSub={}; openObs={};
   $('projTabs').innerHTML='';
   setSync(''); renderProject(); window.scrollTo(0,0);
+  actividad('Abrió el proyecto');
 }
 
 function renderProject(){
@@ -1540,6 +1590,7 @@ document.addEventListener('click',e=>{
   document.querySelectorAll('#projTabs .tab').forEach(x=>x.classList.remove('active'));
   document.querySelectorAll('#projectView .panel').forEach(x=>x.classList.remove('active'));
   t.classList.add('active'); $('panel-'+t.dataset.tab).classList.add('active'); autoGrowAll($('panel-'+t.dataset.tab));
+  actividad('Revisó una pestaña',ACT_TABS[t.dataset.tab]||t.textContent.replace(/^\d+/,'').trim());
   if(t.dataset.tab==='fotos') renderFotos();
 });
 $('modalBg').addEventListener('mousedown',e=>{ if(e.target===$('modalBg') && !reloginResolve) closeModal(); });
@@ -1785,7 +1836,7 @@ function renderFotos(){
 }
 function galLigaBox(g){ return `<div class="gal-liga"><input type="text" readonly value="${esc(g.liga)}" onclick="this.select()"><button class="btn small" onclick="galCopiar(this,${esc(JSON.stringify(g.liga))})">Copiar liga</button></div>`; }
 function galCopiar(b,t){ (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{ b.textContent='Copiada ✓'; setTimeout(()=>b.textContent='Copiar liga',1800); }).catch(()=>toast('Selecciona la liga y cópiala.',true)); }
-function galAbrir(id){ GAL.abierta=id; GAL.ver=GAL_PAG; GAL.filtro=''; renderFotos(); window.scrollTo({top:$('projTabs').offsetTop-10,behavior:'smooth'}); }
+function galAbrir(id){ const gx=galLista().find(x=>x.id===id); actividad('Abrió una galería',gx?gx.inst:''); GAL.abierta=id; GAL.ver=GAL_PAG; GAL.filtro=''; renderFotos(); window.scrollTo({top:$('projTabs').offsetTop-10,behavior:'smooth'}); }
 function galCerrar(){ GAL.abierta=''; renderFotos(); }
 async function galCrear(){ const inst=$('galInst').value.trim(); if(!inst){ toast('Escribe el nombre de la institución.',true); return; }
   const b=$('galCrearBtn'); b.disabled=true; b.textContent='Creando…';
@@ -1899,7 +1950,8 @@ function herrCount(k){ const h=herr(); return {instr:h.instr.length,ter:h.ter.le
 function renderHerr(){
   const g=$('herrGrid'); if(!g||!project) return; const h=herr();
   const hd=document.querySelector('#panel-caja .herr-head'); if(hd) hd.classList.toggle('hidden',esSeg()); const ts=$('toolsSec'); if(ts) ts.classList.toggle('hidden',esSeg());
-  if(esSeg()){ g.innerHTML=''; $('herrWork').classList.add('hidden'); const w=$('herrRep');
+  if(esSeg()){ g.innerHTML=`<button class="herr-card ${herrUI.open==='repo'?'on':''}" onclick="openHerr('repo')"><div class="hk">Consulta</div><div class="hn">Repositorio bibliográfico</div><div class="hd">Citas del proyecto con su mapa, filtros y descarga en PDF. Solo lectura.</div><div class="hc">${herrUI.open==='repo'?'Cerrar':'Abrir'}</div></button>`;
+    if(herrUI.open!=='repo') $('herrWork').classList.add('hidden'); const w=$('herrRep');
     // Responsable de seguimiento: solo los archivos producidos, no las herramientas.
     const arch=(t,url,meta,badge)=>`<div class="herr-item"><div class="ht">${esc(t)}${badge?`<span class="herr-badge">${esc(badge)}</span>`:''}</div>${meta?`<div class="hm">${meta}</div>`:''}${url?`<div class="ha"><a class="btn small" href="${esc(safeUrl(url))}" target="_blank" rel="noopener">Abrir archivo</a></div>`:''}</div>`;
     const grupos=[
@@ -1924,6 +1976,7 @@ async function herrRepDel(id){ await herrCall('repDel',{id},'Se quitó del repor
 function herrInReport(tool,ref){ return herr().rep.some(x=>x.tool===tool&&x.ref===ref); }
 async function herrAddReport(item){ return herrCall('repAdd',{item},herrInReport(item.tool,item.ref)?'Se actualizó en el reporte final':'Agregado al reporte final'); }
 function openHerr(k){
+  if(herrUI.open!==k){ const d=HERR_DEFS.find(x=>x[0]===k); actividad('Abrió una herramienta',d?d[2]:k); }
   if(herrUI.open===k&&$('herrWork').innerHTML){ herrUI.open=''; herrUI.embed=''; $('herrWork').classList.add('hidden'); $('herrWork').innerHTML=''; renderHerr(); return; }
   herrUI.open=k; herrUI.embed=''; herrUI.form=''; herrUI.tlPanel=null; herrUI.terSel='';
   renderHerr(); renderHerrWork(true);
@@ -2043,7 +2096,7 @@ function renderVoxList(){
       <div class="ha"><a class="btn small" href="${esc(safeUrl(v.url))}" target="_blank" rel="noopener">Abrir</a>${E?`<button class="btn small" onclick="voxReport('${v.id}')">${inRep?'Actualizar en el reporte':'Agregar al reporte final'}</button><button class="remove-x" onclick="voxDel('${v.id}')">Quitar de la lista</button>`:''}</div></div>`; }).join('')}</div>`
     :'<p class="herr-note" style="margin-top:10px;">Cuando exportes una transcripción a Google Docs o Sheets, se guarda en la carpeta del proyecto (subcarpeta "Voces") y aparece aquí.</p>';
 }
-async function voxDescargar(){
+async function voxDescargar(){ actividad('Descargó la lista de transcripciones','Excel');
   const h=herr(); if(!h.vox.length) return;
   if(!VOXC.citas||VOXC.slug!==project.slug){ toast('Contando las citas del repositorio…'); VOXC.t=0; await voxCitasCargar(); }
   try{
@@ -2459,7 +2512,7 @@ function setReportSeg(ok){
   api('updateDates',{slug:project.slug,patch:{reportSeg:ok}}).then(x=>{ project.data=normalizeData(x.project.data); project.rev=x.project.rev; setSync('ok'); renderReport(); toast(ok?'Descarga autorizada al Responsable de seguimiento.':'Se retiró la autorización de descarga.'); })
     .catch(e=>{ setSync('err',e.message); toast(e.message||'No se pudo guardar la autorización.',true); renderReport(); });
 }
-function exportLogPDF(){
+function exportLogPDF(){ actividad('Descargó la bitácora','PDF');
   const prev=DL; DL={orient:'v',areas:new Set(['bitacora'])};
   try{ const m=model(), P=pdfProyecto(), {doc,C,font,lines,X,W}=P;
     font(true,8,C.orange); doc.text('SINTROPÍA SOCIAL · SINTROPÍA TRACK',X,P.y); P.y+=7;
@@ -2538,6 +2591,7 @@ function hacerDescarga(){
   if(!areas.size){ toast('Elige al menos un área.',true); return; }
   dlPref.areas=areas; closeModal();
   DL={areas,orient:dlPref.orient};
+  actividad('Descargó el proyecto',({pdf:'PDF',word:'Word',excel:'Excel'}[dlPref.fmt]||'')+' · '+[...areas].map(a=>(DL_AREAS.find(x=>x[0]===a)||[a,a])[1].split(' (')[0]).join(', '));
   try{ if(dlPref.fmt==='pdf') exportProjectPDF(); else if(dlPref.fmt==='word') exportProjectWord(); else exportProjectExcel(); } finally { DL=null; }
 }
 function exportProjectPDF(){
