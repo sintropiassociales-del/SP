@@ -108,6 +108,8 @@ mark{background:rgba(255,107,26,.18);color:var(--orange-dark);border-radius:3px;
 .m-acts button,.m-acts a{font-family:'Open Sans',Arial,sans-serif;font-size:13px;font-weight:600;background:#fff;color:#1F1B2E;border:none;border-radius:8px;padding:7px 13px;cursor:pointer;text-decoration:none}
 .m-acts button:hover,.m-acts a:hover{background:#EFE8FF}
 .pub-band{background:var(--purple);color:#fff;border-radius:12px;padding:12px 16px;margin-bottom:14px;font-size:13px}.pub-band b{font-family:Montserrat,Arial,sans-serif}
+  .liga-card{border:1px solid var(--line,#E6E1F2);border-radius:12px;padding:12px 14px;margin-bottom:10px;}
+  .liga-nueva{background:#FAF8FF;border-radius:12px;padding:12px 14px;margin-top:4px;}
 </style>
 </head>
 <body>
@@ -161,7 +163,7 @@ mark{background:rgba(255,107,26,.18);color:var(--orange-dark);border-radius:3px;
 </div></div>
 
 <div class="modal hidden" id="mLiga"><div class="box" style="max-width:640px">
-  <h3>Liga para compartir el repositorio</h3>
+  <h3>Ligas para compartir el repositorio</h3>
   <div id="ligaBody"></div>
   <div class="row" style="margin-top:14px"><button class="btn" onclick="cerrar('mLiga')">Cerrar</button></div>
 </div></div>
@@ -194,7 +196,7 @@ const escRx=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 const safe=u=>/^https:\/\//i.test(String(u||''))?u:'';
 const SIN='Sin categoría';
 let B=(()=>{ try{ return window.parent!==window&&window.parent.TrackBridge&&window.parent.TrackBridge.info()?window.parent.TrackBridge:null; }catch(e){ return null; } })();
-let SELC=new Set(), ALC={modo:'',para:''}, PUB=false, PUBV='', GENERALES=false, SUG=[], INFO=null, CATS=[], CITAS=[], IND=[], PROY='', F={cat:'',ind:'',aut:'',anio:'',ent:'',lug:'',proy:'',q:''}, editId='', PUEDE=false;
+let SELC=new Set(), ALC={modo:'',para:''}, PUB=false, PUBV='', PUBN='', GENERALES=false, SUG=[], INFO=null, CATS=[], CITAS=[], IND=[], PROY='', F={cat:'',ind:'',aut:'',anio:'',ent:'',lug:'',proy:'',q:''}, editId='', PUEDE=false;
 
 function fuera(){ $('app').innerHTML='<h2>Repositorio bibliográfico</h2><p class="msg err">Esta herramienta se abre desde la Caja de herramientas de Sintropía Track, dentro de un proyecto.</p>'; }
 const API_URL='https://script.google.com/macros/s/AKfycbyTpKk8Apjp13v8ZKZikc80FbgmIyOwli_P83QYon1I5Y8yEnRERHXeFyrDJ9tvH1hRiw/exec';
@@ -204,7 +206,7 @@ async function cargarPublico(r,k){ // liga para compartir: solo lectura, sin cue
   B={info:()=>INFO,toast:aviso,inReport:()=>false,api:()=>Promise.reject(new Error('Solo lectura')),confirm:async()=>false};
   try{ const res=await fetch(API_URL,{method:'POST',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'repo_public',r,k})}); const j=await res.json();
     if(!j.ok){ $('app').innerHTML=`<h2>Repositorio bibliográfico</h2>${j.proyecto?`<div class="note">${esc(j.proyecto)}</div>`:''}<p class="msg err">${esc(j.message||'No se pudo abrir el repositorio.')}</p>`; return; }
-    INFO={name:j.proyecto}; PUBV=j.vence; PUEDE=false; aplicar({cats:j.cats,citas:j.citas,proyecto:j.proyecto}); if(VISTA!=='lista'&&VISTA!=='mapa') VISTA='mapa'; pintar(); }
+    INFO={name:j.proyecto}; PUBV=j.vence; PUBN=j.liga||''; PUEDE=false; aplicar({cats:j.cats,citas:j.citas,proyecto:j.proyecto}); if(VISTA!=='lista'&&VISTA!=='mapa') VISTA='mapa'; pintar(); }
   catch(e){ $('app').innerHTML='<p class="msg err">No se pudo conectar. Revisa tu conexión e intenta de nuevo.</p>'; }
 }
 async function cargar(){
@@ -213,7 +215,7 @@ async function cargar(){
   try{ const r=await B.api('repoList'); aplicar(r); PUEDE=!!r.puede; pintar(); }
   catch(e){ $('app').innerHTML='<p class="msg err">'+esc(e.message||'No se pudo abrir el repositorio.')+'</p>'; }
 }
-function aplicar(r){ if(r.liga!==undefined) LIGA=r.liga; if(r.proyecto) PROY=r.proyecto; if(r.generales!==undefined) GENERALES=!!r.generales; if(r.cats) CATS=r.cats; if(r.citas){ CITAS=r.citas; CITAS.forEach(c=>{ c._proy=c.proyecto||PROY||(INFO&&INFO.name)||''; }); } if(r.indicadores) IND=r.indicadores; if(r.proyecto) PROY=r.proyecto; $('indList').innerHTML=IND.map(n=>`<option value="${esc(n)}">`).join(''); }
+function aplicar(r){ if(r.ligas!==undefined) LIGAS=r.ligas||[]; if(r.proyecto) PROY=r.proyecto; if(r.generales!==undefined) GENERALES=!!r.generales; if(r.cats) CATS=r.cats; if(r.citas){ CITAS=r.citas; CITAS.forEach(c=>{ c._proy=c.proyecto||PROY||(INFO&&INFO.name)||''; }); } if(r.indicadores) IND=r.indicadores; if(r.proyecto) PROY=r.proyecto; $('indList').innerHTML=IND.map(n=>`<option value="${esc(n)}">`).join(''); }
 function catsVisibles(){ const n=CATS.map(c=>c.nombre); if(CITAS.some(c=>c.categoria===SIN)) n.push(SIN); return n; }
 function pasa(c,omit){
   if(omit!=='cat'&&F.cat&&c.categoria!==F.cat) return false;
@@ -240,9 +242,9 @@ function pintar(){
   const cuenta=n=>CITAS.filter(c=>c.categoria===n&&pasa(c,'cat')).length;
   const hl=t=>{ let h=esc(t); if(F.q) F.q.split(/\s+/).filter(w=>w.length>2).forEach(w=>{ h=h.replace(new RegExp('('+escRx(esc(w))+')','gi'),'<mark>$1</mark>'); }); return h; };
   $('app').innerHTML=`
-  ${PUB?`<div class="pub-band"><b>Sintropía Social</b> · Consulta de solo lectura${PUBV?' · liga vigente hasta el '+esc(new Date(PUBV).toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'})):''}</div>`:''}
+  ${PUB?`<div class="pub-band"><b>Sintropía Social</b>${PUBN?' · '+esc(PUBN):''} · Consulta de solo lectura${PUBV?' · liga vigente hasta el '+esc(new Date(PUBV).toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'})):''}</div>`:''}
   <div class="row"><div><h2 style="margin:0">Repositorio bibliográfico</h2><div class="note">${esc(INFO.name)} · ${CITAS.length} ${CITAS.length===1?'cita':'citas'} en ${CATS.length} ${CATS.length===1?'categoría':'categorías'}</div></div><span class="sp"></span>
-    ${PUEDE?`<button class="btn primary" onclick="abrirCita()">Agregar cita</button><button class="btn" onclick="abrirPdf()">Buscar citas en un PDF</button><button class="btn" onclick="abrirCats()">Editar categorías</button><button class="btn" onclick="abrirLiga()">${LIGA?'Liga para compartir ✓':'Crear liga para compartir'}</button>`:''}
+    ${PUEDE?`<button class="btn primary" onclick="abrirCita()">Agregar cita</button><button class="btn" onclick="abrirPdf()">Buscar citas en un PDF</button><button class="btn" onclick="abrirCats()">Editar categorías</button><button class="btn" onclick="abrirLiga()">${LIGAS.length?(LIGAS.length===1?'Liga para compartir ✓':'Ligas para compartir ('+LIGAS.length+')'):'Crear liga para compartir'}</button>`:''}
     <button class="btn" onclick="pedirAlcance('pdf')" ${CITAS.length?'':'disabled'}>Descargar PDF</button>${PUEDE?`<button class="btn orange" onclick="aReporte()">${B.inReport('repo','repo')?'Actualizar en el reporte':'Agregar al reporte final'}</button>`:''}</div>
   ${PUEDE&&GENERALES?`<div class="msg aviso"><b>Estas categorías son generales.</b> Ajústalas a este proyecto: cámbiales el nombre, quita las que no sirvan o pide que se sugieran con base en los ejes, la planeación y los indicadores del proyecto. <span class="row" style="margin-top:8px;display:flex"><button class="btn sm primary" onclick="abrirCats(true)">Sugerir categorías de este proyecto</button><button class="btn sm" onclick="abrirCats()">Editar categorías</button></span></div>`:''}
   <div class="cats"><button class="cat ${F.cat?'':'on'}" onclick="F.cat='';pintar()">Todas<span class="n">${CITAS.filter(c=>pasa(c,'cat')).length}</span></button>${vis.map(n=>`<button class="cat ${F.cat===n?'on':''}" onclick="F.cat=${esc(JSON.stringify(n))};pintar()">${esc(n)}<span class="n">${cuenta(n)}</span></button>`).join('')}${PUEDE?'<button class="cat cat-ed" onclick="abrirCats()" title="Cambiar, quitar o agregar categorías">✎ Editar</button>':''}</div>
@@ -384,23 +386,32 @@ addEventListener('pointerup',mFin);
 addEventListener('pointercancel',mFin);
 
 /* ---- Liga para compartir el repositorio (solo lectura, con vigencia) ---- */
-let LIGA=null;
+let LIGAS=[];
 function abrirLiga(){ pintaLiga(); $('mLiga').classList.remove('hidden'); verFrame(); }
-function pintaLiga(){
-  const L=LIGA, d=L?Math.ceil((Date.parse(L.vence)-Date.now())/864e5):0, st=!L?'':d<0?['Expirada','err']:d<14?['Vence pronto','or']:['Activa','ok'];
-  $('ligaBody').innerHTML=!L?`<p class="note">Crea una liga para que otras personas (por ejemplo, la institución o el equipo de evaluación) consulten este repositorio <b>sin cuenta y solo para leer</b>: mapa, lista, filtros y descarga en PDF. Nadie puede editar desde esa liga.</p>
-    <div class="grid2"><div><label>Vigencia de la liga</label><select id="ligaMeses"><option value="3">3 meses</option><option value="6" selected>6 meses</option><option value="12">1 año</option></select></div></div>
-    <div class="row" style="margin-top:12px"><button class="btn primary" id="ligaGo" onclick="ALC.meses=+$('ligaMeses').value; cerrar('mLiga'); pedirAlcance('liga')">Elegir citas y crear liga</button></div>`
-    :`<div class="row"><b>Liga del repositorio</b><span class="chip ${st[1]}">${st[0]}</span></div>
-    <div class="note" style="margin:4px 0 8px">Vigente hasta el ${esc(new Date(L.vence).toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'}))}. Quien la abra ve el repositorio sin cuenta, solo para leer.</div>
-    <div class="note" style="margin:0 0 8px"><b>Incluye:</b> ${L.ids?L.ids.filter(id=>CITAS.some(c=>c.id===id)).length+' citas elegidas':'todas las citas ('+CITAS.length+'), también las que se agreguen'} · <a href="#" id="ligaAlc" onclick="cerrar('mLiga'); pedirAlcance('alcance'); return false">Cambiar las citas incluidas</a></div>
-    <div class="row"><input type="text" readonly value="${esc(L.liga)}" onclick="this.select()" style="flex:1"><button class="btn" onclick="copiar(${esc(JSON.stringify(L.liga))},this)">Copiar liga</button></div>
-    <div class="row" style="margin-top:12px"><button class="btn" onclick="ligaAccion('extender')">Extender 3 meses</button><button class="btn" onclick="ligaAccion('nueva')">Cambiar liga</button><button class="btn danger" onclick="ligaAccion('quitar')">Quitar liga</button></div>`;
+const fechaL=f=>new Date(f).toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'});
+function ligaIncluye(L){
+  if(L.proy) return 'las citas de «'+esc(L.proy)+'» ('+CITAS.filter(c=>c._proy===L.proy).length+'), también las que se agreguen';
+  if(L.ids) return L.ids.filter(id=>CITAS.some(c=>c.id===id)).length+' citas elegidas';
+  return 'todas las citas ('+CITAS.length+'), también las que se agreguen';
 }
-async function ligaAccion(a,ids){
+function pintaLiga(){
+  const nueva=`<div class="liga-nueva"><b>${LIGAS.length?'Crear otra liga':'Crear una liga'}</b>
+    <p class="note" style="margin:4px 0 10px">Quien abra la liga consulta el repositorio <b>sin cuenta y solo para leer</b>: mapa, lista, filtros y descarga en PDF. Puedes crear una liga para cada institución o financiador, cada una con sus propias citas.</p>
+    <div class="grid2"><div><label>Nombre de la liga</label><input type="text" id="ligaNom" maxlength="80" placeholder="Ej.: Catalizadoras para la Nutrición · financiador"></div>
+    <div><label>Vigencia</label><select id="ligaMeses"><option value="3">3 meses</option><option value="6" selected>6 meses</option><option value="12">1 año</option></select></div></div>
+    <div class="row" style="margin-top:12px"><button class="btn primary" onclick="ALC.meses=+$('ligaMeses').value; ALC.nombre=$('ligaNom').value.trim(); ALC.liga=''; cerrar('mLiga'); pedirAlcance('liga')">Elegir citas y crear liga</button></div></div>`;
+  $('ligaBody').innerHTML=LIGAS.map(L=>{ const d=Math.ceil((Date.parse(L.vence)-Date.now())/864e5), st=d<0?['Expirada','err']:d<14?['Vence pronto','or']:['Activa','ok'], J=x=>esc(JSON.stringify(x));
+    return `<div class="liga-card"><div class="row"><b>${esc(L.nombre)}</b><span class="chip ${st[1]}">${st[0]}</span><span class="sp"></span><a href="#" class="note" onclick="ligaRenombrar(${J(L.id)});return false">✎ Cambiar nombre</a></div>
+    <div class="note" style="margin:4px 0 6px">Vigente hasta el ${esc(fechaL(L.vence))}. <b>Incluye:</b> ${ligaIncluye(L)} · <a href="#" onclick="ALC.liga=${J(L.id)}; cerrar('mLiga'); pedirAlcance('alcance', ${J(L)}); return false">Cambiar las citas incluidas</a></div>
+    <div class="row"><input type="text" readonly value="${esc(L.liga)}" onclick="this.select()" style="flex:1"><button class="btn" onclick="copiar(${J(L.liga)},this)">Copiar liga</button></div>
+    <div class="row" style="margin-top:8px"><button class="btn sm" onclick="ligaAccion('extender',${J(L.id)})">Extender 3 meses</button><button class="btn sm" onclick="ligaAccion('nueva',${J(L.id)})">Cambiar liga</button><button class="btn sm danger" onclick="ligaAccion('quitar',${J(L.id)})">Quitar liga</button></div></div>`; }).join('')+nueva;
+}
+async function ligaRenombrar(id){ const L=LIGAS.find(x=>x.id===id); if(!L) return; const n=prompt('Nombre de la liga',L.nombre); if(n==null||!n.trim()||n.trim()===L.nombre) return; ligaAccion('renombrar',id,{nombre:n.trim()}); }
+async function ligaAccion(a,id,extra){
   if(a==='nueva'&&!(await B.confirm('¿Cambiar la liga?','La liga actual dejará de funcionar y tendrás que compartir la nueva.','Cambiar liga'))) return;
-  if(a==='quitar'&&!(await B.confirm('¿Quitar la liga?','Quien tenga la liga ya no podrá ver el repositorio.','Quitar liga',true))) return;
-  try{ const r=await B.api('repoLiga',{accion:a,meses:a==='crear'?(ALC.meses||6):3,ids:(a==='crear'||a==='alcance')?ids:undefined,alcance:ALC.modo}); LIGA=r.liga; pintar(); pintaLiga(); if(a==='crear'||a==='alcance') abrirLiga(); B.toast(a==='crear'?'Liga creada':a==='alcance'?'Citas de la liga actualizadas':a==='extender'?'Liga extendida 3 meses':a==='nueva'?'Liga nueva lista':'Liga quitada'); }
+  if(a==='quitar'&&!(await B.confirm('¿Quitar la liga?','Quien tenga esta liga ya no podrá ver el repositorio. Las demás ligas siguen funcionando.','Quitar liga',true))) return;
+  try{ const r=await B.api('repoLiga',Object.assign({accion:a,liga:id||'',meses:a==='crear'?(ALC.meses||6):3,alcance:ALC.modo},extra||{})); LIGAS=r.ligas||[]; pintar(); pintaLiga(); if(a==='crear'||a==='alcance') abrirLiga();
+    B.toast(a==='crear'?'Liga creada':a==='alcance'?'Citas de la liga actualizadas':a==='extender'?'Liga extendida 3 meses':a==='nueva'?'Liga nueva lista':a==='renombrar'?'Nombre actualizado':'Liga quitada'); }
   catch(e){ B.toast(e.message||'No se pudo guardar.',true); }
 }
 
@@ -510,20 +521,23 @@ function selBar(lista){ const n=SELC.size, vis=lista.filter(c=>!SELC.has(c.id)).
 function lista_todas(){ filtradas().forEach(c=>SELC.add(c.id)); pintar(); }
 const hayFiltro=()=>!!(F.cat||F.ind||F.aut||F.anio||F.ent||F.lug||F.proy||F.q);
 /** Pregunta qué citas incluir: todas, las de los filtros actuales o las elegidas. */
-function pedirAlcance(para){ ALC.para=para; const n=CITAS.length, nf=filtradas().length, ns=[...SELC].filter(id=>CITAS.some(c=>c.id===id)).length;
-  ALC.modo=ns?'sel':hayFiltro()&&nf?'fil':'todas';
+function pedirAlcance(para,L){ ALC.para=para; const n=CITAS.length, nf=filtradas().length, ns=[...SELC].filter(id=>CITAS.some(c=>c.id===id)).length;
+  const proys=para==='pdf'?[]:[...new Set(CITAS.map(c=>c._proy).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es')), soloProy=F.proy&&!(F.cat||F.ind||F.aut||F.anio||F.ent||F.lug||F.q);
+  ALC.proy=(L&&L.proy)||F.proy||proys[0]||'';
+  ALC.modo=ns?'sel':proys.length>1&&soloProy?'proy':hayFiltro()&&nf?'fil':'todas';
   const op=(v,t,sub,dis)=>`<label class="alc ${dis?'dis':''}"><input type="radio" name="alc" value="${v}" ${ALC.modo===v?'checked':''} ${dis?'disabled':''} onchange="ALC.modo=this.value"><span><b>${t}</b><span class="note">${sub}</span></span></label>`;
   $('alcT').textContent=para==='pdf'?'¿Qué citas incluir en el PDF?':'¿Qué citas incluir en la liga?';
   $('alcBody').innerHTML=op('todas','Todas las citas ('+n+')',para==='pdf'?'Todo el repositorio.':'También aparecerán las citas que se agreguen después.',false)
+    +(proys.length>1?op('proy','Las citas de un proyecto','También aparecerán las citas de ese proyecto que se agreguen después. <select id="alcProy" style="margin-top:6px;width:100%" onchange="ALC.proy=this.value;ALC.modo=\'proy\';document.querySelector(\'input[name=alc][value=proy]\').checked=true">'+proys.map(p=>'<option '+(p===ALC.proy?'selected':'')+'>'+esc(p)+'</option>').join('')+'</select>',false):'')
     +op('fil','Las que coinciden con los filtros ('+nf+')',hayFiltro()?'Según la categoría, indicador, entrevista, búsqueda y demás filtros que tienes puestos.':'No hay filtros puestos.',!hayFiltro()||!nf)
     +op('sel','Solo las citas elegidas ('+ns+')',ns?'Las que marcaste en la lista o en el mapa.':'Marca citas en la lista (casilla a la izquierda) o en el mapa.',!ns)
     +(para!=='pdf'?'<p class="note" style="margin-top:8px">Con «filtros» o «elegidas», la liga muestra solo esas citas; puedes cambiarlas después sin cambiar la liga.</p>':'');
   $('alcGo').textContent=para==='pdf'?'Descargar PDF':para==='liga'?'Crear liga':'Guardar';
   $('mAlc').classList.remove('hidden'); verFrame(); }
-function alcLista(){ return ALC.modo==='sel'?CITAS.filter(c=>SELC.has(c.id)):ALC.modo==='fil'?filtradas():CITAS.slice(); }
+function alcLista(){ return ALC.modo==='proy'?CITAS.filter(c=>c._proy===ALC.proy):ALC.modo==='sel'?CITAS.filter(c=>SELC.has(c.id)):ALC.modo==='fil'?filtradas():CITAS.slice(); }
 function alcOk(){ const l=alcLista(); if(!l.length){ B.toast('No hay citas en esa opción.',true); return; } cerrar('mAlc');
   if(ALC.para==='pdf') descargar(l, ALC.modo);
-  else ligaAccion(ALC.para==='liga'?'crear':'alcance', ALC.modo==='todas'?null:l.map(c=>c.id)); }
+  else ligaAccion(ALC.para==='liga'?'crear':'alcance', ALC.para==='liga'?'':ALC.liga, ALC.modo==='proy'?{proy:ALC.proy,nombre:ALC.para==='liga'?(ALC.nombre||ALC.proy):undefined}:{ids:ALC.modo==='todas'?null:l.map(c=>c.id),nombre:ALC.para==='liga'?ALC.nombre:undefined}); }
 function descargar(lista,modo){
   if(!lista||!lista.length) return;
   const {jsPDF}=window.jspdf, doc=new jsPDF(); const X=16,W=178; let y=20;
