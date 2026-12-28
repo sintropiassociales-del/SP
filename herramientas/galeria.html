@@ -38,6 +38,8 @@ h1{font-family:Montserrat,Arial,sans-serif;font-size:26px;margin:0 0 4px}
 .lb .x{position:absolute;top:10px;right:16px;background:none;border:none;color:#fff;font-size:26px;cursor:pointer}
 .lb .n{position:absolute;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.12);border:none;color:#fff;font-size:34px;width:46px;height:64px;border-radius:10px;cursor:pointer}.lb .p{left:8px}.lb .s{right:8px}
 footer{text-align:center;color:var(--purple);font-size:13px;padding:10px 0 30px} footer b{font-family:Montserrat,Arial,sans-serif;font-size:16px;display:block;margin-bottom:4px} footer b span{color:var(--orange)}
+.clave{max-width:440px;background:#fff;border:1px solid #E6E1F2;border-radius:16px;padding:20px 22px;margin-top:10px}.clave p{margin:0 0 12px;color:#6B6878;font-size:14px}.clave label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+.clave-row{display:flex;gap:8px}.clave-row input{flex:1;font:inherit;padding:9px 11px;border:1px solid #E6E1F2;border-radius:10px}.clave-row button{background:var(--purple);color:#fff;border:0;border-radius:10px;padding:9px 18px;font:inherit;font-weight:700;cursor:pointer}.clave .err{color:#C62828;margin:10px 0 0}
 @media(max-width:600px){.lb{padding:44px 8px 14px}.lb .n{display:none}}
 </style>
 </head>
@@ -54,15 +56,23 @@ const dl = id => 'https://drive.google.com/uc?export=download&id=' + encodeURICo
 const fecha = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' }); };
 let G = null, F = '', VER = 40, LB = null;
 const lista = () => G.items.filter(x => !F || (F === 'video' ? x.tipo === 'video' : x.tipo !== 'video'));
-async function cargar() {
+async function cargar(clave) {
   const q = new URLSearchParams(location.search), g = q.get('g') || '', k = q.get('k') || '';
   if (!g || !k) return error('Esta liga está incompleta. Pide a Sintropía Social la liga de tu galería.');
   try {
-    const r = await fetch(API_URL, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'gal_public', g, k }) });
+    const r = await fetch(API_URL, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'gal_public', g, k, clave: clave || undefined }) });
     const j = await r.json();
+    if (!j.ok && j.clave) return pideClave(j);
     if (!j.ok) return error(j.message || 'No se pudo abrir la galería.', j.inst);
     G = j; pinta();
   } catch (e) { error('No se pudo conectar. Revisa tu conexión e intenta de nuevo.'); }
+}
+function pideClave(j) {
+  $('app').innerHTML = `${j.inst ? `<h1>${esc(j.inst)}</h1><div class="bar"></div>` : ''}<div class="clave"><p>Esta galería está protegida. Escribe la clave que te compartieron para ver las fotografías y videos.</p>
+    <form id="fClave"><label for="inClave">Clave</label><div class="clave-row"><input type="password" id="inClave" maxlength="60" autocomplete="off"><button type="submit">Entrar</button></div></form>
+    ${j.mal || /intentos/.test(j.message || '') ? `<p class="err">${esc(j.message)}</p>` : ''}</div>`;
+  $('fClave').onsubmit = e => { e.preventDefault(); const v = $('inClave').value.trim(); if (!v) return; const b = e.target.querySelector('button'); b.disabled = true; b.textContent = 'Abriendo…'; cargar(v); };
+  setTimeout(() => $('inClave') && $('inClave').focus(), 50);
 }
 function error(m, inst) { $('app').innerHTML = `${inst ? `<h1>${esc(inst)}</h1><div class="bar"></div>` : ''}<div class="msg">${esc(m)}</div>`; }
 function pinta() {
