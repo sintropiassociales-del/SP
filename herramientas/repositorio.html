@@ -22,7 +22,7 @@ h1,h2,h3,h4{font-family:'Montserrat','Open Sans',sans-serif;margin:0 0 6px}
 .btn:disabled{opacity:.55;cursor:default}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .sp{flex:1}
-input[type=text],input[type=number],input[type=url],input[type=search],select,textarea{width:100%;font:inherit;font-size:13px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+input[type=text],input[type=number],input[type=url],input[type=search],input[type=password],select,textarea{width:100%;font:inherit;font-size:13px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
 textarea{min-height:70px;resize:vertical}
 label{font-size:12px;font-weight:600;display:block;margin:8px 0 3px}
 .note{font-size:12px;color:var(--grey)}
@@ -109,6 +109,8 @@ mark{background:rgba(255,107,26,.18);color:var(--orange-dark);border-radius:3px;
 .m-acts button:hover,.m-acts a:hover{background:#EFE8FF}
 .pub-band{background:var(--purple);color:#fff;border-radius:12px;padding:12px 16px;margin-bottom:14px;font-size:13px}.pub-band b{font-family:Montserrat,Arial,sans-serif}
   .liga-card{border:1px solid var(--line,#E6E1F2);border-radius:12px;padding:12px 14px;margin-bottom:10px;}
+  .clave-box{max-width:440px;margin:40px auto;border:1px solid var(--line,#E6E1F2);border-radius:16px;padding:22px 24px;background:#fff;}
+  .liga-nueva .grid2{grid-template-columns:1fr 1fr 1fr;}
   .liga-nueva{background:#FAF8FF;border-radius:12px;padding:12px 14px;margin-top:4px;}
 </style>
 </head>
@@ -200,14 +202,25 @@ let SELC=new Set(), ALC={modo:'',para:''}, PUB=false, PUBV='', PUBN='', GENERALE
 
 function fuera(){ $('app').innerHTML='<h2>Repositorio bibliográfico</h2><p class="msg err">Esta herramienta se abre desde la Caja de herramientas de Sintropía Track, dentro de un proyecto.</p>'; }
 const API_URL='https://script.google.com/macros/s/AKfycbyTpKk8Apjp13v8ZKZikc80FbgmIyOwli_P83QYon1I5Y8yEnRERHXeFyrDJ9tvH1hRiw/exec';
-async function cargarPublico(r,k){ // liga para compartir: solo lectura, sin cuenta
+async function cargarPublico(r,k,clave){ // liga para compartir: solo lectura, sin cuenta (con clave opcional)
   PUB=true;
   const aviso=(m,err)=>{ const t=document.createElement('div'); t.className='msg '+(err?'err':'ok'); t.style.cssText='position:fixed;right:16px;bottom:16px;z-index:99;max-width:360px'; t.textContent=m; document.body.appendChild(t); setTimeout(()=>t.remove(),3000); };
   B={info:()=>INFO,toast:aviso,inReport:()=>false,api:()=>Promise.reject(new Error('Solo lectura')),confirm:async()=>false};
-  try{ const res=await fetch(API_URL,{method:'POST',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'repo_public',r,k})}); const j=await res.json();
+  try{ const res=await fetch(API_URL,{method:'POST',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'repo_public',r,k,clave:clave||undefined})}); const j=await res.json();
+    if(!j.ok&&j.clave){ pedirClavePub(r,k,j); return; }
     if(!j.ok){ $('app').innerHTML=`<h2>Repositorio bibliográfico</h2>${j.proyecto?`<div class="note">${esc(j.proyecto)}</div>`:''}<p class="msg err">${esc(j.message||'No se pudo abrir el repositorio.')}</p>`; return; }
-    INFO={name:j.proyecto}; PUBV=j.vence; PUBN=j.liga||''; PUEDE=false; aplicar({cats:j.cats,citas:j.citas,proyecto:j.proyecto}); if(VISTA!=='lista'&&VISTA!=='mapa') VISTA='mapa'; pintar(); }
+    // Título: si todas las citas de la liga son de un mismo proyecto, se muestra ese proyecto y no el nombre general.
+    const ps=[...new Set((j.citas||[]).map(c=>c.proyecto||''))], titulo=ps.length===1&&ps[0]?ps[0]:j.proyecto;
+    INFO={name:titulo}; PUBV=j.vence; PUBN=j.liga||''; PUEDE=false; aplicar({cats:j.cats,citas:j.citas,proyecto:titulo}); if(VISTA!=='lista'&&VISTA!=='mapa') VISTA='mapa'; pintar(); }
   catch(e){ $('app').innerHTML='<p class="msg err">No se pudo conectar. Revisa tu conexión e intenta de nuevo.</p>'; }
+}
+function pedirClavePub(r,k,j){
+  $('app').innerHTML=`<div class="pub-band"><b>Sintropía Social</b>${j.liga?' · '+esc(j.liga):''} · Consulta de solo lectura</div>
+  <div class="clave-box"><h2 style="margin:0 0 6px">Repositorio bibliográfico</h2><p class="note" style="margin:0 0 14px">Esta liga está protegida. Escribe la clave que te compartieron para consultar el repositorio.</p>
+  <form onsubmit="event.preventDefault(); const v=$('pubClave').value.trim(); if(!v) return; this.querySelector('button').disabled=true; this.querySelector('button').textContent='Abriendo…'; cargarPublico(${esc(JSON.stringify(r))},${esc(JSON.stringify(k))},v)">
+  <label>Clave</label><div class="row"><input type="password" id="pubClave" autocomplete="off" maxlength="60" style="flex:1" autofocus><button class="btn primary">Entrar</button></div></form>
+  ${j.mal||/intentos/.test(j.message||'')?`<p class="msg err" style="margin-top:10px">${esc(j.message)}</p>`:''}</div>`;
+  setTimeout(()=>{ const i=$('pubClave'); i&&i.focus(); },50);
 }
 async function cargar(){
   if(!B){ const q=new URLSearchParams(location.search); if(q.get('r')&&q.get('k')) return cargarPublico(q.get('r'),q.get('k')); return fuera(); }
@@ -216,7 +229,7 @@ async function cargar(){
   catch(e){ $('app').innerHTML='<p class="msg err">'+esc(e.message||'No se pudo abrir el repositorio.')+'</p>'; }
 }
 function aplicar(r){ if(r.ligas!==undefined) LIGAS=r.ligas||[]; if(r.proyecto) PROY=r.proyecto; if(r.generales!==undefined) GENERALES=!!r.generales; if(r.cats) CATS=r.cats; if(r.citas){ CITAS=r.citas; CITAS.forEach(c=>{ c._proy=c.proyecto||PROY||(INFO&&INFO.name)||''; }); } if(r.indicadores) IND=r.indicadores; if(r.proyecto) PROY=r.proyecto; $('indList').innerHTML=IND.map(n=>`<option value="${esc(n)}">`).join(''); }
-function catsVisibles(){ const n=CATS.map(c=>c.nombre); if(CITAS.some(c=>c.categoria===SIN)) n.push(SIN); return n; }
+function catsVisibles(){ const n=CATS.map(c=>c.nombre).filter(x=>!PUB||CITAS.some(c=>c.categoria===x)); if(CITAS.some(c=>c.categoria===SIN)) n.push(SIN); return n; }
 function pasa(c,omit){
   if(omit!=='cat'&&F.cat&&c.categoria!==F.cat) return false;
   if(omit!=='ind'&&F.ind&&c.indicador!==F.ind) return false;
@@ -243,7 +256,7 @@ function pintar(){
   const hl=t=>{ let h=esc(t); if(F.q) F.q.split(/\s+/).filter(w=>w.length>2).forEach(w=>{ h=h.replace(new RegExp('('+escRx(esc(w))+')','gi'),'<mark>$1</mark>'); }); return h; };
   $('app').innerHTML=`
   ${PUB?`<div class="pub-band"><b>Sintropía Social</b>${PUBN?' · '+esc(PUBN):''} · Consulta de solo lectura${PUBV?' · liga vigente hasta el '+esc(new Date(PUBV).toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'})):''}</div>`:''}
-  <div class="row"><div><h2 style="margin:0">Repositorio bibliográfico</h2><div class="note">${esc(INFO.name)} · ${CITAS.length} ${CITAS.length===1?'cita':'citas'} en ${CATS.length} ${CATS.length===1?'categoría':'categorías'}</div></div><span class="sp"></span>
+  <div class="row"><div><h2 style="margin:0">Repositorio bibliográfico</h2><div class="note">${esc(INFO.name)} · ${CITAS.length} ${CITAS.length===1?'cita':'citas'} en ${vis.length} ${vis.length===1?'categoría':'categorías'}</div></div><span class="sp"></span>
     ${PUEDE?`<button class="btn primary" onclick="abrirCita()">Agregar cita</button><button class="btn" onclick="abrirPdf()">Buscar citas en un PDF</button><button class="btn" onclick="abrirCats()">Editar categorías</button><button class="btn" onclick="abrirLiga()">${LIGAS.length?(LIGAS.length===1?'Liga para compartir ✓':'Ligas para compartir ('+LIGAS.length+')'):'Crear liga para compartir'}</button>`:''}
     <button class="btn" onclick="pedirAlcance('pdf')" ${CITAS.length?'':'disabled'}>Descargar PDF</button>${PUEDE?`<button class="btn orange" onclick="aReporte()">${B.inReport('repo','repo')?'Actualizar en el reporte':'Agregar al reporte final'}</button>`:''}</div>
   ${PUEDE&&GENERALES?`<div class="msg aviso"><b>Estas categorías son generales.</b> Ajústalas a este proyecto: cámbiales el nombre, quita las que no sirvan o pide que se sugieran con base en los ejes, la planeación y los indicadores del proyecto. <span class="row" style="margin-top:8px;display:flex"><button class="btn sm primary" onclick="abrirCats(true)">Sugerir categorías de este proyecto</button><button class="btn sm" onclick="abrirCats()">Editar categorías</button></span></div>`:''}
@@ -398,20 +411,22 @@ function pintaLiga(){
   const nueva=`<div class="liga-nueva"><b>${LIGAS.length?'Crear otra liga':'Crear una liga'}</b>
     <p class="note" style="margin:4px 0 10px">Quien abra la liga consulta el repositorio <b>sin cuenta y solo para leer</b>: mapa, lista, filtros y descarga en PDF. Puedes crear una liga para cada institución o financiador, cada una con sus propias citas.</p>
     <div class="grid2"><div><label>Nombre de la liga</label><input type="text" id="ligaNom" maxlength="80" placeholder="Ej.: Catalizadoras para la Nutrición · financiador"></div>
+    <div><label>Clave (opcional)</label><input type="text" id="ligaClave" maxlength="60" autocomplete="off" placeholder="Déjala vacía para entrar sin clave"></div>
     <div><label>Vigencia</label><select id="ligaMeses"><option value="3">3 meses</option><option value="6" selected>6 meses</option><option value="12">1 año</option></select></div></div>
-    <div class="row" style="margin-top:12px"><button class="btn primary" onclick="ALC.meses=+$('ligaMeses').value; ALC.nombre=$('ligaNom').value.trim(); ALC.liga=''; cerrar('mLiga'); pedirAlcance('liga')">Elegir citas y crear liga</button></div></div>`;
+    <div class="row" style="margin-top:12px"><button class="btn primary" onclick="ALC.meses=+$('ligaMeses').value; ALC.nombre=$('ligaNom').value.trim(); ALC.clave=$('ligaClave').value.trim(); if(ALC.clave&&ALC.clave.length<4){ B.toast('La clave debe tener al menos 4 caracteres.',true); return; } ALC.liga=''; cerrar('mLiga'); pedirAlcance('liga')">Elegir citas y crear liga</button></div></div>`;
   $('ligaBody').innerHTML=LIGAS.map(L=>{ const d=Math.ceil((Date.parse(L.vence)-Date.now())/864e5), st=d<0?['Expirada','err']:d<14?['Vence pronto','or']:['Activa','ok'], J=x=>esc(JSON.stringify(x));
-    return `<div class="liga-card"><div class="row"><b>${esc(L.nombre)}</b><span class="chip ${st[1]}">${st[0]}</span><span class="sp"></span><a href="#" class="note" onclick="ligaRenombrar(${J(L.id)});return false">✎ Cambiar nombre</a></div>
+    return `<div class="liga-card"><div class="row"><b>${esc(L.nombre)}</b><span class="chip ${st[1]}">${st[0]}</span>${L.clave?'<span class="chip">🔒 Con clave</span>':''}<span class="sp"></span><a href="#" class="note" onclick="ligaRenombrar(${J(L.id)});return false">✎ Cambiar nombre</a></div>
     <div class="note" style="margin:4px 0 6px">Vigente hasta el ${esc(fechaL(L.vence))}. <b>Incluye:</b> ${ligaIncluye(L)} · <a href="#" onclick="ALC.liga=${J(L.id)}; cerrar('mLiga'); pedirAlcance('alcance', ${J(L)}); return false">Cambiar las citas incluidas</a></div>
     <div class="row"><input type="text" readonly value="${esc(L.liga)}" onclick="this.select()" style="flex:1"><button class="btn" onclick="copiar(${J(L.liga)},this)">Copiar liga</button></div>
-    <div class="row" style="margin-top:8px"><button class="btn sm" onclick="ligaAccion('extender',${J(L.id)})">Extender 3 meses</button><button class="btn sm" onclick="ligaAccion('nueva',${J(L.id)})">Cambiar liga</button><button class="btn sm danger" onclick="ligaAccion('quitar',${J(L.id)})">Quitar liga</button></div></div>`; }).join('')+nueva;
+    <div class="row" style="margin-top:8px"><button class="btn sm" onclick="ligaAccion('extender',${J(L.id)})">Extender 3 meses</button><button class="btn sm" onclick="ligaAccion('nueva',${J(L.id)})">Cambiar liga</button><button class="btn sm" onclick="ligaClave(${J(L.id)})">${L.clave?'Cambiar clave':'Poner clave'}</button>${L.clave?`<button class="btn sm" onclick="ligaAccion('clave',${J(L.id)},{clave:''})">Quitar clave</button>`:''}<button class="btn sm danger" onclick="ligaAccion('quitar',${J(L.id)})">Quitar liga</button></div></div>`; }).join('')+nueva;
 }
+function ligaClave(id){ const n=prompt('Escribe la clave de esta liga (de 4 a 60 caracteres).\nAnótala: por seguridad no se guarda a la vista y no podrás consultarla después.'); if(n==null) return; const v=n.trim(); if(v.length<4){ B.toast('La clave debe tener al menos 4 caracteres.',true); return; } ligaAccion('clave',id,{clave:v}); }
 async function ligaRenombrar(id){ const L=LIGAS.find(x=>x.id===id); if(!L) return; const n=prompt('Nombre de la liga',L.nombre); if(n==null||!n.trim()||n.trim()===L.nombre) return; ligaAccion('renombrar',id,{nombre:n.trim()}); }
 async function ligaAccion(a,id,extra){
   if(a==='nueva'&&!(await B.confirm('¿Cambiar la liga?','La liga actual dejará de funcionar y tendrás que compartir la nueva.','Cambiar liga'))) return;
   if(a==='quitar'&&!(await B.confirm('¿Quitar la liga?','Quien tenga esta liga ya no podrá ver el repositorio. Las demás ligas siguen funcionando.','Quitar liga',true))) return;
   try{ const r=await B.api('repoLiga',Object.assign({accion:a,liga:id||'',meses:a==='crear'?(ALC.meses||6):3,alcance:ALC.modo},extra||{})); LIGAS=r.ligas||[]; pintar(); pintaLiga(); if(a==='crear'||a==='alcance') abrirLiga();
-    B.toast(a==='crear'?'Liga creada':a==='alcance'?'Citas de la liga actualizadas':a==='extender'?'Liga extendida 3 meses':a==='nueva'?'Liga nueva lista':a==='renombrar'?'Nombre actualizado':'Liga quitada'); }
+    B.toast(a==='crear'?'Liga creada':a==='alcance'?'Citas de la liga actualizadas':a==='extender'?'Liga extendida 3 meses':a==='nueva'?'Liga nueva lista':a==='renombrar'?'Nombre actualizado':a==='clave'?((extra&&extra.clave)?'Clave guardada':'Clave quitada'):'Liga quitada'); }
   catch(e){ B.toast(e.message||'No se pudo guardar.',true); }
 }
 
@@ -537,7 +552,7 @@ function pedirAlcance(para,L){ ALC.para=para; const n=CITAS.length, nf=filtradas
 function alcLista(){ return ALC.modo==='proy'?CITAS.filter(c=>c._proy===ALC.proy):ALC.modo==='sel'?CITAS.filter(c=>SELC.has(c.id)):ALC.modo==='fil'?filtradas():CITAS.slice(); }
 function alcOk(){ const l=alcLista(); if(!l.length){ B.toast('No hay citas en esa opción.',true); return; } cerrar('mAlc');
   if(ALC.para==='pdf') descargar(l, ALC.modo);
-  else ligaAccion(ALC.para==='liga'?'crear':'alcance', ALC.para==='liga'?'':ALC.liga, ALC.modo==='proy'?{proy:ALC.proy,nombre:ALC.para==='liga'?(ALC.nombre||ALC.proy):undefined}:{ids:ALC.modo==='todas'?null:l.map(c=>c.id),nombre:ALC.para==='liga'?ALC.nombre:undefined}); }
+  else ligaAccion(ALC.para==='liga'?'crear':'alcance', ALC.para==='liga'?'':ALC.liga, ALC.modo==='proy'?{proy:ALC.proy,nombre:ALC.para==='liga'?(ALC.nombre||ALC.proy):undefined,clave:ALC.para==='liga'?ALC.clave:undefined}:{ids:ALC.modo==='todas'?null:l.map(c=>c.id),nombre:ALC.para==='liga'?ALC.nombre:undefined,clave:ALC.para==='liga'?ALC.clave:undefined}); }
 function descargar(lista,modo){
   if(!lista||!lista.length) return;
   const {jsPDF}=window.jspdf, doc=new jsPDF(); const X=16,W=178; let y=20;
